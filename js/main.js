@@ -106,8 +106,10 @@
     var sy = window.pageYOffset || doc.documentElement.scrollTop;
     measured = parallaxEls.map(function (el, i) {
       var r = el.getBoundingClientRect();
+      var hold = el.querySelector('.art-hold');
+      var ah = hold ? hold.getBoundingClientRect().height : r.height;
       return {
-        el: el, top: r.top + sy, h: r.height,
+        el: el, top: r.top + sy, h: r.height, ah: ah,
         sp: parseFloat(el.getAttribute('data-parallax')) || 0.1,
         zoom: parseFloat(el.getAttribute('data-zoom')) || 1.06,
         i: i
@@ -444,7 +446,7 @@
         if (screenTop > vhNow * 1.3 || screenTop + m.h < -vhNow * 0.4) continue;
         var mid = scrollY + vhNow / 2;
         var p = clamp((mid - (m.top + m.h / 2)) / ((m.h + vhNow) / 2), -1, 1);
-        var amp = 28 * (m.sp / 0.1);
+        var amp = Math.min(28 * (m.sp / 0.1), Math.max(5, m.ah * 0.04));
         var py = -p * amp;
         var zoom = m.zoom + 0.028 * Math.sin(now * 0.00033 + m.i * 1.7) + 0.03 * (1 - Math.abs(p));
         if (Math.abs(py - (m.lpy === undefined ? 999 : m.lpy)) > 0.25) {

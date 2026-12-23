@@ -7,6 +7,7 @@
 :root{
   --ink:#04050d;
   --ink-2:#070a1c;
+  --fade:#060a18;
   --gold:#d8b36c;
   --gold-b:#f6e2ae;
   --gold-hi:#ffeec2;
@@ -94,7 +95,7 @@ img{max-width:100%}
   background:rgba(46,32,10,.5);
   box-shadow:0 0 22px -4px rgba(246,206,120,.7);
 }
-.bgm-toggle[aria-pressed="true"] svg{animation:noteSpin 6s linear infinite}
+.bgm-toggle[aria-pressed="true"] svg{animation:none}
 .bgm-toggle.is-blocked{opacity:.6}
 @keyframes noteSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 
@@ -134,8 +135,8 @@ html.ready .hero-art-wrap{animation:heroIris 3.2s cubic-bezier(.22,.62,.18,1) fo
   transform-origin:52% 56%;
   transform:scale(1.12);
   filter:saturate(1.03) contrast(1.02) brightness(.96);
-  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.5) 0%, #000 13%, #000 62%, rgba(0,0,0,.55) 78%, transparent 92%);
-  mask-image:linear-gradient(to bottom, rgba(0,0,0,.5) 0%, #000 13%, #000 62%, rgba(0,0,0,.55) 78%, transparent 92%);
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.6) 0%, #000 13%, #000 62%, rgba(0,0,0,.55) 78%, transparent 92%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.6) 0%, #000 13%, #000 62%, rgba(0,0,0,.55) 78%, transparent 92%);
   animation:heroCam 18s cubic-bezier(.16,.5,.2,1) both;
   will-change:transform;
 }
@@ -231,29 +232,11 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
    ========================================================= */
 .chapter{position:relative;z-index:3}
 
-.ch-head{
-  position:relative;z-index:6;
-  margin:0 auto -15svh;
-  padding:clamp(56px,13svh,128px) 20px 0;
-  text-align:center;pointer-events:none;
-}
-.ch-no{
-  display:block;margin:0 0 6px;
-  font-family:var(--display);font-weight:600;
-  font-size:clamp(11px,1.1vw,13px);letter-spacing:.55em;padding-left:.55em;
-  color:var(--gold);
-  text-shadow:0 0 18px rgba(216,179,108,.5), 0 1px 10px rgba(0,0,0,.95);
-}
-.ch-title{
-  margin:0;
-  font-family:var(--serif);font-weight:700;
-  font-size:clamp(23px,5.6vw,38px);letter-spacing:.2em;padding-left:.2em;
-  color:#f5ecd6;word-break:keep-all;
-  text-shadow:0 2px 24px rgba(0,0,0,.92), 0 0 46px rgba(110,140,255,.2);
-}
-
 .cut{position:relative;width:100%;--py:0px;--zoom:1.06;--p:0}
-.cut > .art-hold{position:absolute;inset:0;overflow:hidden;transform:translateZ(0)}
+.cut > .art-hold{position:absolute;inset:0;overflow:hidden;transform:translateZ(0);
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.5) 6%, #000 18%, #000 82%, rgba(0,0,0,.5) 94%, transparent 100%);
+  mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.5) 6%, #000 18%, #000 82%, rgba(0,0,0,.5) 94%, transparent 100%);
+}
 .cut .art{
   display:block;width:100%;height:100%;
   object-fit:cover;object-position:var(--ox,50%) var(--oy,50%);
@@ -274,32 +257,29 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 }
 .art-glow.warm{background:radial-gradient(ellipse at 55% 38%, rgba(255,214,130,.42), rgba(255,186,90,.12) 44%, transparent 70%)}
 
-/* vertical feather — every full-bleed cut melts into the cosmos */
-.fade-v > .art-hold{
-  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.55) 6%, #000 18%, #000 82%, rgba(0,0,0,.55) 94%, transparent 100%);
-  mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.55) 6%, #000 18%, #000 82%, rgba(0,0,0,.55) 94%, transparent 100%);
-}
-/* desktop cinematic column — edges feather into the night */
-.fade-col > .art-hold{
-  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 76%, rgba(0,0,0,.55) 91%, transparent 100%);
-  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 76%, rgba(0,0,0,.55) 91%, transparent 100%);
+/* ---------- universal edge fades (real overlay gradients, iOS Safari safe) ---------
+   CSS mask-image is unreliable on WebKit when children are composited, so every
+   cut carries actual ::before / ::after gradient overlays that melt its edges
+   into the night (#050811). */
+.cut > .art-hold::before{
+  content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:
+    linear-gradient(to bottom, var(--fade) 0%, rgba(5,8,17,.8) calc(var(--ft,15%) * .42), rgba(5,8,17,0) var(--ft,15%)),
+    linear-gradient(to top, var(--fade) 0%, rgba(5,8,17,.8) calc(var(--fb,15%) * .42), rgba(5,8,17,0) var(--fb,15%));
 }
 
 /* ---------- CH I — 천년의 초원 ---------- */
-#ch1{margin-top:-12svh}
-#ch1 .ch-head{margin-bottom:-19svh}
-.cut--ch1a{height:74svh;min-height:520px}
+#ch1{margin-top:-8svh}
+.cut--ch1a{height:74svh;min-height:520px;--ar:1344/470;--ft:18%;--fb:20%}
 .cut--ch1a .art{--ox:50%;--oy:46%}
-.cut--ch1b{height:92svh;min-height:600px;margin-top:-8svh}
+.cut--ch1b{height:92svh;min-height:600px;margin-top:-8svh;--ar:1344/756;--ft:16%;--fb:18%}
 .cut--ch1b .art{--ox:30%;--oy:58%}
 
 /* ---------- CH II — 헤로도토스의 편린 (slanted parchment) ---------- */
-.cut--ch2{height:86svh;min-height:560px;margin-top:2svh}
+.cut--ch2{height:86svh;min-height:560px;--ar:1344/756;--ft:20%;--fb:20%}
 .cut--ch2 > .art-hold{
   clip-path:polygon(0 7%,100% 0,100% 93%,0 100%);
   -webkit-clip-path:polygon(0 7%,100% 0,100% 93%,0 100%);
-  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.6) 8%, #000 20%, #000 80%, rgba(0,0,0,.6) 93%, transparent 100%);
-  mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.6) 8%, #000 20%, #000 80%, rgba(0,0,0,.6) 93%, transparent 100%);
 }
 .cut--ch2 .art{--ox:50%;--oy:50%}
 .scratch-frame .dust{
@@ -310,21 +290,19 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 .scratch-frame.revealed .dust{opacity:.16;pointer-events:none}
 
 /* ---------- CH III — 꿈의 문 (arch doorway) ---------- */
-.cut--ch3{width:min(82vw,440px);height:auto;aspect-ratio:756/1344;margin:0 auto}
+.cut--ch3{width:min(82vw,440px);height:auto;aspect-ratio:756/1344;margin:0 auto;--ar:756/1344;--ft:0%;--fb:20%}
 .cut--ch3 > .art-hold{
   border-radius:50% 50% 0 0 / 17% 17% 0 0;
-  -webkit-mask-image:linear-gradient(to bottom, #000 66%, rgba(0,0,0,.5) 86%, transparent 100%);
-  mask-image:linear-gradient(to bottom, #000 66%, rgba(0,0,0,.5) 86%, transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom, #000 64%, rgba(0,0,0,.5) 85%, transparent 100%);
+  mask-image:linear-gradient(to bottom, #000 64%, rgba(0,0,0,.5) 85%, transparent 100%);
 }
 .cut--ch3 .art{--ox:50%;--oy:44%}
 
 /* ---------- CH IV — 고삐 (diagonal close-up, drag to gallop) ---------- */
-.cut--ch4{height:98svh;min-height:620px;margin-top:1svh}
+.cut--ch4{height:98svh;min-height:620px;margin-top:1svh;--ar:1344/756;--ft:16%;--fb:18%}
 .cut--ch4 > .art-hold{
   clip-path:polygon(0 4%,100% 0,100% 96%,0 100%);
   -webkit-clip-path:polygon(0 4%,100% 0,100% 96%,0 100%);
-  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.6) 8%, #000 18%, #000 84%, rgba(0,0,0,.6) 94%, transparent 100%);
-  mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.6) 8%, #000 18%, #000 84%, rgba(0,0,0,.6) 94%, transparent 100%);
 }
 .cut--ch4 .art{--ox:50%;--oy:50%}
 .gallop-frame .art-hold{touch-action:pan-y;cursor:grab}
@@ -359,38 +337,39 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 .gallop-frame.is-dark .art{filter:saturate(1.06) contrast(1.05) brightness(.96)}
 
 /* ---------- CH V — 태고의 땅 (vast golden long shot) ---------- */
-.cut--ch5{height:100svh;min-height:640px}
+.cut--ch5{height:100svh;min-height:640px;--ar:1344/756;--ft:16%;--fb:20%}
 .cut--ch5 .art{--ox:58%;--oy:56%}
 
 /* ---------- CH VI — 대왕도, 왕들의 주인도 (tall vertical panorama) ---------- */
-.cut--ch6{height:150svh;min-height:900px}
+.cut--ch6{height:150svh;min-height:900px;--ar:756/1344;--ft:14%;--fb:22%}
 .cut--ch6 .art{--ox:50%;--oy:50%}
 
 /* ---------- CH VII — 새벽 (soft oval dawn) ---------- */
-.cut--ch7{width:min(86vw,420px);height:auto;aspect-ratio:756/1344;margin:0 auto}
+.cut--ch7{width:min(86vw,420px);height:auto;aspect-ratio:756/1344;margin:0 auto;--ar:756/1344;--ft:0%;--fb:0%}
 .cut--ch7 > .art-hold{
   border-radius:50%;
   -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.55) 80%, transparent 100%);
   mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.55) 80%, transparent 100%);
 }
+.cut--ch7 > .art-hold::after{
+  content:"";position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:50%;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%, rgba(5,8,17,0) 56%, rgba(5,8,17,.5) 78%, #050811 100%);
+}
 .cut--ch7 .art{--ox:50%;--oy:46%}
 
 /* ---------- CH VIII — 풍화 ---------- */
-#ch8 .ch-head{margin-bottom:-17svh}
-.cut--ch8a{height:66svh;min-height:470px}
+.cut--ch8a{height:66svh;min-height:470px;--ar:1344/756;--ft:18%;--fb:18%}
 .cut--ch8a > .art-hold{
   clip-path:polygon(0 8%,100% 0,100% 92%,0 100%);
   -webkit-clip-path:polygon(0 8%,100% 0,100% 92%,0 100%);
-  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.6) 9%, #000 20%, #000 80%, rgba(0,0,0,.6) 93%, transparent 100%);
-  mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.6) 9%, #000 20%, #000 80%, rgba(0,0,0,.6) 93%, transparent 100%);
 }
 .cut--ch8a .art{--ox:50%;--oy:52%}
-.cut--ch8b{height:138svh;min-height:860px;margin-top:-5svh}
+.cut--ch8b{height:138svh;min-height:860px;margin-top:-5svh;--ar:756/1344;--ft:14%;--fb:22%}
 .cut--ch8b .art{--ox:50%;--oy:50%}
 
 /* ---------- CH IX — 빛나는 제단 (silent, tappable) ---------- */
 .chapter-set{padding-bottom:2svh}
-.cut--ch9{height:96svh;min-height:600px}
+.cut--ch9{height:96svh;min-height:600px;--ar:1344/756;--ft:20%;--fb:22%}
 .cut--ch9 .art{--ox:50%;--oy:52%}
 .cut--ch9 > .art-hold{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cut--ch9 > .art-hold:active{filter:brightness(1.08)}
@@ -416,7 +395,7 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   content:"";position:absolute;left:-12%;right:-12%;top:-46%;bottom:-2%;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 74% 68% at 50% 72%, rgba(3,4,12,.88) 0%, rgba(3,4,12,.66) 42%, rgba(3,4,12,0) 78%);
 }
-.n-flow{margin-top:-15svh;padding-bottom:2svh;gap:clamp(12px,2.2vw,18px)}
+.n-flow{margin-top:-12svh;padding-bottom:1svh;gap:clamp(12px,2.2vw,18px)}
 .n-flow::before{
   content:"";position:absolute;left:-12%;right:-12%;top:-50%;bottom:-10%;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 68% 62% at 50% 50%, rgba(3,4,12,.8) 0%, rgba(3,4,12,.55) 44%, rgba(3,4,12,0) 80%);
@@ -472,12 +451,11 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
    ========================================================= */
 .finale-pause{
   position:relative;z-index:3;
-  min-height:82svh;
+  min-height:66svh;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;gap:14px;
-  padding:16svh 22px 8svh;
+  padding:10svh 22px 6svh;
 }
-.finale-title{font-size:clamp(26px,6.2vw,46px)}
 .finale-line{
   margin:0;max-width:30em;text-align:center;
   font-size:clamp(1.04rem,4vw,1.34rem);
@@ -510,8 +488,8 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   padding:0 0 3svh;
 }
 .reveal-moon{
-  position:absolute;left:50%;top:3svh;
-  width:min(98vw,580px);aspect-ratio:1;
+  position:absolute;left:50%;top:6svh;
+  width:min(110vw,650px);aspect-ratio:1;
   transform:translateX(-50%);
   z-index:1;opacity:0;pointer-events:none;
   transition:opacity 1.4s ease;
@@ -551,14 +529,20 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 }
 .moon-disc{
   position:relative;width:100%;height:100%;
-  display:grid;place-items:center;overflow:visible;
+  display:grid;place-items:center;overflow:hidden;border-radius:50%;
   animation:moonBreath 8.5s ease-in-out infinite alternate;
   transform:translateZ(0);
 }
+.moon-disc::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle at 50% 49%, rgba(5,8,17,0) 52%, rgba(5,8,17,.4) 70%, #050811 97%);
+  -webkit-mask-image:radial-gradient(circle at 50% 49%, #000 48%, rgba(0,0,0,.9) 56%, transparent 72%);
+  mask-image:radial-gradient(circle at 50% 49%, #000 48%, rgba(0,0,0,.9) 56%, transparent 72%);
+}
 .moon-disc img{
   width:100%;height:100%;object-fit:contain;display:block;
-  -webkit-mask-image:radial-gradient(circle at 50% 49%, #000 41%, rgba(0,0,0,.9) 49%, transparent 67%);
-  mask-image:radial-gradient(circle at 50% 49%, #000 41%, rgba(0,0,0,.9) 49%, transparent 67%);
+  -webkit-mask-image:radial-gradient(circle at 50% 49%, #000 48%, rgba(0,0,0,.9) 56%, transparent 72%);
+  mask-image:radial-gradient(circle at 50% 49%, #000 48%, rgba(0,0,0,.9) 56%, transparent 72%);
   filter:drop-shadow(0 0 46px rgba(196,216,255,.55)) saturate(.96) contrast(1.04);
   animation:moonDrift 28s ease-in-out infinite alternate;
 }
@@ -579,6 +563,9 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   width:min(100vw,640px);margin-top:15svh;
   opacity:0;transform:scale(1.18);filter:blur(7px) brightness(1.4);
   will-change:transform,opacity,filter;
+  /* top edge fade (applies to portrait + fallback overlay together) */
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
+  mask-image:linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
 }
 .reveal-stage.is-live .reveal-figure{
   opacity:1;transform:scale(1);filter:none;
@@ -586,11 +573,17 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 }
 .reveal-figure img{
   display:block;width:100%;height:auto;
-  -webkit-mask-image:radial-gradient(ellipse 88% 70% at 50% 46%, #000 52%, rgba(0,0,0,.72) 76%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.4) 5%, #000 11%, #000 100%);
-  -webkit-mask-composite:source-in;
-  mask-image:radial-gradient(ellipse 88% 70% at 50% 46%, #000 52%, rgba(0,0,0,.72) 76%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.4) 5%, #000 11%, #000 100%);
-  mask-composite:intersect;
+  -webkit-mask-image:radial-gradient(ellipse 88% 70% at 50% 46%, #000 52%, rgba(0,0,0,.72) 76%, transparent 100%);
+  mask-image:radial-gradient(ellipse 88% 70% at 50% 46%, #000 52%, rgba(0,0,0,.72) 76%, transparent 100%);
   filter:saturate(1.04) contrast(1.03);
+}
+.reveal-figure::before{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(to bottom, var(--fade) 0%, rgba(5,8,17,.6) 4%, rgba(5,8,17,0) 11%);
+  /* same side-mask as the portrait: where masks work this overlay is a no-op; where
+     they do not (some WebKit builds) the overlay itself is the visible edge fade */
+  -webkit-mask-image:radial-gradient(ellipse 88% 70% at 50% 46%, #000 52%, rgba(0,0,0,.72) 76%, transparent 100%);
+  mask-image:radial-gradient(ellipse 88% 70% at 50% 46%, #000 52%, rgba(0,0,0,.72) 76%, transparent 100%);
 }
 .reveal-scrim{
   position:absolute;left:0;right:0;bottom:0;height:64%;z-index:3;pointer-events:none;
@@ -698,8 +691,7 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 /* ---------- footer — tiny, no border ---------- */
 .site-footer{
   position:relative;z-index:3;text-align:center;
-  padding:22px 20px calc(22px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg, rgba(4,5,13,0), rgba(4,5,13,.92) 55%);
+  padding:6px 0 calc(10px + env(safe-area-inset-bottom));
 }
 .footer-meta{margin:0 0 5px;font-family:var(--display);font-size:10px;letter-spacing:.36em;color:#8e8370}
 .footer-bgm{margin:0;font-size:10.5px;letter-spacing:.05em;color:#6f6858}
@@ -748,7 +740,11 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 }
 @media (min-width:760px){
   .line{font-size:clamp(1.06rem,1.5vw,1.3rem)}
-  .ch-head{padding-top:clamp(80px,15svh,150px);margin-bottom:-16svh}
+  .reveal-figure::before{
+    background:
+      linear-gradient(to bottom, var(--fade) 0%, rgba(5,8,17,.6) 4%, rgba(5,8,17,0) 11%),
+      linear-gradient(to right, var(--fade) 0%, rgba(5,8,17,.6) 3%, rgba(5,8,17,0) 10%, rgba(5,8,17,0) 90%, rgba(5,8,17,.6) 97%, var(--fade) 100%);
+  }
   .cut--ch1a{height:68vh}
   .cut--ch1a .art{--ox:50%;--oy:44%}
   .cut--ch1b{height:88vh}
@@ -759,22 +755,39 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   .cut--ch5{height:96vh}
   .cut--ch5 .art{--ox:50%;--oy:56%}
   .cut--ch6{width:min(58vw,640px);height:auto;aspect-ratio:756/1344;margin:0 auto}
-  .cut--ch6 > .art-hold{
-    -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, rgba(0,0,0,.55) 92%, transparent 100%);
-    mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, rgba(0,0,0,.55) 92%, transparent 100%);
-  }
   .cut--ch7{width:min(36vw,420px)}
   .cut--ch8a{height:60vh}
   .cut--ch8b{width:min(54vw,580px);height:auto;aspect-ratio:756/1344;margin:0 auto}
+  .cut--ch6 > .art-hold,
   .cut--ch8b > .art-hold{
     -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, rgba(0,0,0,.55) 92%, transparent 100%);
     mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, rgba(0,0,0,.55) 92%, transparent 100%);
+  }
+  .cut--ch6 > .art-hold::after,
+  .cut--ch8b > .art-hold::after{
+    content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
+    background:linear-gradient(to right, var(--fade) 0%, rgba(5,8,17,.72) 4%, rgba(5,8,17,0) 13%, rgba(5,8,17,0) 87%, rgba(5,8,17,.72) 96%, var(--fade) 100%);
   }
   .cut--ch9{height:92vh}
   .reveal-line{font-size:clamp(2rem,4.3vw,3.5rem)}
   .reveal-figure{width:min(100vw,600px)}
   .reveal-copy{margin-top:-16vh}
   .constellation{width:min(40vw,460px)}
+}
+
+/* ---------- mobile (<=768px): original aspect ratio, never cropped ----------
+   width:100% height:auto — riders, horses and people keep their full frame;
+   only the top/bottom overlay fades melt them into the night sky. */
+@media (max-width:768px){
+  .cut{height:auto !important;min-height:0 !important;aspect-ratio:auto !important;--ft:13%;--fb:15%}
+  .cut > .art-hold{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:var(--ar)}
+  .cut .art{height:100%}
+  .narration.n-bottom{position:relative;left:auto;right:auto;bottom:auto;margin-top:-10svh;padding-bottom:clamp(14px,3svh,28px)}
+  .cut--ch1a .narration.n-bottom{margin-top:-3svh}
+  .cut--ch1a{--ft:34%;--fb:30%}
+  .cut--ch3, .cut--ch7{width:min(84vw,440px)}
+  .cut--ch7 > .art-hold::after{z-index:6}
+  .hint-mark{font-size:10px}
 }
 
 /* ---------- reduced motion ---------- */
