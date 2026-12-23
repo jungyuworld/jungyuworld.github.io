@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내 영혼에는 초원의 별이 흐릅니다 — 초원의 별</title>
+<meta name="description" content="이 천년도 더 전에, 머나먼 서쪽 초원에는 내 영혼의 형제들이 살았습니다. 은하수와 보름달 아래 펼쳐지는 살아 움직이는 웹툰.">
+<meta name="theme-color" content="#05060f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="내 영혼에는 초원의 별이 흐릅니다">
+<meta property="og:description" content="이 천년도 더 전에, 머나먼 서쪽 초원에는 내 영혼의 형제들이 살았습니다.">
+<meta property="og:image" content="https://jungyuworld.github.io/assets/p01.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@300;400;600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+
+<!-- ===================== SVG SYMBOL LIBRARY ===================== -->
+<svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6b4a1c"/>
+      <stop offset="22%" stop-color="#c79c50"/>
+      <stop offset="42%" stop-color="#fff0c2"/>
+      <stop offset="60%" stop-color="#c3953f"/>
+      <stop offset="82%" stop-color="#7a5620"/>
+      <stop offset="100%" stop-color="#f0d18a"/>
+    </linearGradient>
+    <!-- 반짝이 -->
+    <symbol id="spark" viewBox="-12 -12 24 24">
+      <path d="M0 -11 C1.4 -3.6 3.6 -1.4 11 0 C3.6 1.4 1.4 3.6 0 11 C-1.4 3.6 -3.6 1.4 -11 0 C-3.6 -1.4 -1.4 -3.6 0 -11 Z" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ===================== FIXED ATMOSPHERE LAYERS ===================== -->
+<canvas id="cosmos" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="topbar">
+  <a class="brand" href="#opening" aria-label="맨 위로">
+    <svg class="brand-star" viewBox="-12 -12 24 24" aria-hidden="true"><use href="#spark"/></svg>
+    <span>초원의 별</span>
+  </a>
+  <button id="bgmToggle" class="bgm-toggle" type="button" aria-pressed="false" aria-label="배경음악 켜기/끄기">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 18.5V6.2l10-2.2v12.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="6.6" cy="18.6" rx="2.8" ry="2.2" fill="currentColor"/>
+      <ellipse cx="16.6" cy="16.4" rx="2.8" ry="2.2" fill="currentColor"/>
+    </svg>
+    <span class="bgm-label">BGM</span>
+  </button>
+</header>
+
+<main id="story">
+
+<!-- ===================== OPENING ===================== -->
+<section id="opening" class="scene opening" data-zone="opening">
+  <div class="hero-layers" aria-hidden="true">
+    <div class="hero-glow"></div>
+    <img class="hero-art" src="assets/p01.jpg" alt="" fetchpriority="high">
+    <div class="hero-mist"></div>
+    <div class="hero-cloud c1"></div>
+    <div class="hero-cloud c2"></div>
+  </div>
+  <div class="hero-content">
+    <p class="hero-eyebrow reveal">ΤΟ ΑΣΤΡΟ ΤΗΣ ΣΤΕΠΠΑΣ · MMXXVI</p>
+    <h1 class="hero-title" id="mainTitle">내 영혼에는 초원의 별이 흐릅니다.</h1>
+    <div class="hero-ornament reveal" aria-hidden="true"><span></span><svg viewBox="-12 -12 24 24"><use href="#spark"/></svg><span></span></div>
+    <button id="enterBtn" class="enter-btn" type="button">
+      <span>초원으로 들어가다</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m0 0l-5.5-5.5M12 19l5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="hero-hint reveal">별을 톡톡 두드려 보세요 · 소리를 켜면 은하수가 흐릅니다</p>
+  </div>
+  <div class="scroll-cue" aria-hidden="true"><span></span></div>
+</section>
+
+<!-- ===================== CH I — 천년의 초원 ===================== -->
+<section class="chapter" id="ch1" data-zone="riders">
+  <div class="chapter-head">
+    <p class="ch-no reveal">Ⅰ</p>
+    <h2 class="ch-title reveal">천년의 초원</h2>
+  </div>
+  <figure class="frame frame-wide" data-parallax="0.12">
+    <div class="art-hold">
+      <img class="art" src="assets/p01.jpg" alt="은하수와 보름달 아래, 언덕 능선을 따라 달리는 고대 유목 기병들의 행렬" loading="lazy">
+      <div class="art-tone"></div>
+      <div class="art-glow"></div>
+    </div>
+    <figcaption class="caption">
+      <p class="line reveal">이 천년도 더 전에, 머나먼 서쪽 초원에는 내 영혼의 형제들이 살았습니다.</p>
+      <p class="line reveal">그들은 땅을 바닥삼고 하늘을 지붕삼아 살았으며, 기록도 남기지 않고 죽을 때 까지 방랑하며 살았습니다.</p>
+      <p class="line line-whisper reveal">우리가 감히 가늠조차 할 수 없는 머나먼 옛날</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ===================== CH II — 헤로도토스의 편린 ===================== -->
+<section class="chapter" id="ch2" data-zone="parchment">
+  <figure class="frame frame-wide scratch-frame" data-parallax="0.08">
+    <div class="art-hold">
+      <img class="art" src="assets/p02.jpg" alt="촛불 아래 펼쳐진 고대의 양피지 지도와 청동 펜, 별 문장이 새겨진 밀랍 인장" loading="lazy">
+      <canvas class="dust" aria-hidden="true"></canvas>
+      <div class="art-tone"></div>
+      <div class="art-glow"></div>
+    </div>
+    <p class="hint hint-scratch" aria-hidden="true">양피지의 먼지를 손가락으로 문질러 털어보세요</p>
+    <figcaption class="caption">
+      <p class="line reveal">그리스인 헤로도토스가 남긴 역사의 편린만이 내 형제들이 말을 타고 용맹히 초원을 누볐음을 알려주고 있습니다.</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ===================== CH III — 꿈의 문 ===================== -->
+<section class="chapter chapter-tall" id="ch3" data-zone="sleep">
+  <div class="chapter-head">
+    <p class="ch-no reveal">Ⅲ</p>
+    <h2 class="ch-title reveal">꿈의 문</h2>
+  </div>
+  <figure class="frame frame-tall" data-parallax="0.14">
+    <div class="art-hold">
+      <img class="art" src="assets/p03.jpg" alt="새벽 빛이 드는 낡은 방, 침대에 엎드려 잠든 남자의 뒷모습" loading="lazy">
+      <div class="art-tone"></div>
+      <div class="art-glow"></div>
+    </div>
+    <figcaption class="caption">
+      <p class="line reveal">사실, 그 누구에게도 말하지 않았지만</p>
+      <p class="line reveal">잠이 든 뒤 나는 아직도 형제들과 나란히 영원의 초원을 달립니다.</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ===================== CH IV — 고삐 (interactive gallop) ===================== -->
+<section class="chapter" id="ch4" data-zone="gallop">
+  <figure class="frame frame-wide gallop-frame" id="gallopFrame" data-parallax="0.06">
+    <div class="art-hold">
+      <img class="art" src="assets/p04.jpg" alt="손에 쥔 청동 장식 가죽 고삐, 휘날리는 말갈기, 은하수 아래 함께 달리는 형제들" loading="lazy">
+      <div class="speedlines" aria-hidden="true"></div>
+      <div class="art-tone"></div>
+      <div class="art-glow"></div>
+    </div>
+    <p class="hint hint-gallop" aria-hidden="true">고삐를 좌우로 끌어 말을 달리게 하세요</p>
+    <figcaption class="caption">
+      <p class="line reveal">눈을 감으면 어느덧 내 시야에는 달리는 말갈기와 청동으로 장식된 가죽 고삐가 보입니다.</p>
+      <p class="line line-em reveal">말에서 떨어지지 않기 위해 고삐를 붙잡으면, 말은 바람을 밟은 듯이 빠르게 나아갑니다.</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ===================== CH V — 태고의 땅 ===================== -->
+<section class="chapter" id="ch5" data-zone="freedom">
+  <div class="chapter-head">
+    <p class="ch-no reveal">Ⅴ</p>
+    <h2 class="ch-title reveal">태고의 땅</h2>
+  </div>
+  <figure class="frame frame-wide" data-parallax="0.1">
+    <div class="art-hold">
+      <img class="art" src="assets/p05.jpg" alt="황금빛 초원을 달리는 야생마 떼와 은하수, 초승달" loading="lazy">
+      <div class="art-tone"></div>
+      <div class="art-glow"></div>
+    </div>
+    <figcaption class="caption">
+      <p class="line reveal">나와 내 형제들은 초원에서 진정으로 자유로울 수 있었습니다.</p>
+      <p class="line reveal">초원은 그 누구도 침범하지 못하는 태고의 땅이었기 때문입니다.</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ===================== CH VI — 대왕도, 왕들의 주인도 ===================== -->
+<section class="chapter chapter-tall" id="ch6" data-zone="ruins">
+  <div class="chapter-head">
+    <p class="ch-no reveal">Ⅵ</p>
+    <h2 class="ch-title reveal">대왕도, 왕들의 주인도</h2>
+  </div>
+  <figure class="frame frame-tall" data-parallax="0.16">
+    <div class="art-hold">
+      <img class="art" src="assets/p06.jpg" alt="개기일식 아래 반쯤 묻힌 녹슨 청동 거상과 깨진 왕관, 전장의 잔해, 그 발치를 지나는 기병들" loading="lazy">
+      <div class="art-tone"></div>
+      <div class="art-glow"></div>
+    </div>
+    <figcaption class="caption">
+      <p class="line reveal">이 세상에서 가장 강한 자들</p>
+      <p class="line reveal">용사들을 이끌고 세상의 끝까지 달리려 했던 대왕도</p>
+      <p class="line reveal">세계를 품었던 왕들의 주인도</p>
+      <p class="line line-em reveal">내 형제들의 땅 기슭만을 밟아본 채 돌아가야만 했습니다.</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ===================== CH VII — 새벽 ===================== -->
+<section class="chapter chapter-tall" id="ch7" data-zone="wake">
+  <div class="chapter-head">
+    <p class="ch-no reveal">Ⅶ</p>
+    <h2 class="ch-title reveal">새벽</h2>
+  </div>
+  <figure class="frame frame-tall" data-parallax="0.12">
+    <div class="art-hold">
+      <img class="art" src="assets/p07.jpg" alt="새벽 창가의 빛, 가슴에 손을 얹고 침대에 앉아 있는 남자의 뒷모습" loading="lazy">
+      <div class="art-tone"></div>
+      <div class="art-glow"></div>
+    </div>
+    <figcaption class="caption">
+      <p class="line reveal">그렇게 미친 듯이 달리고 난 뒤 새벽에 잠에서 깨어나면</p>
+      <p class="line line-heart reveal">나의 심장은 아직도 이천년 전의 발굽소리를 흉내내듯 쿵쾅거리고</p>
+      <p class="line reveal">나의 영혼은 별과 바람이 가득한 그 때로 돌아가게 해달라고 아우성입니다.</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ===================== CH VIII — 풍화 ===================== -->
+<section class="chapter" id="ch8" data-zone="weathered">
+  <div class="chapter-head">
+    <p class="ch-no reveal">Ⅷ</p>
+    <h2 class="ch-title reveal">풍화</h2>
+  </div>
+  <figure class="frame frame-wide" data-parallax="0.1">
+    <div class="art-hold">
+      <img class="art" src="assets/p05_ashes.jpg" alt="재가 되어 가는 차가운 초원 — 재를 날리는 회청색 들판" loading="lazy">
+      <div class="art-tone"></div>
+      <div class="art-glow"></div>
+    </div>
+    <figcaption class="caption">
+      <p class="line reveal">하지만 그 잠시동안의 흥분이 끝나면</p>
+      <p class="line reveal">나는 표현할 수 없는 두려움과 슬픔에 휩싸여 아이처럼 울게 됩니다.</p>
+      <p class="line reveal">이 천년 전 별을 사랑하고 바람의 형제였으며 황금의 민족이었던 내 형제들은 이젠 시간 속에서 풍화되고 말았습니다.</p>
+    </figcaption>
+  </figure>
+  <figure class="frame frame-tall frame-after" data-parallax="0.12">
+    <div class="art-hold">
+      <img class="art" src="assets/p08.jpg" alt="눈보라 치는 폐허의 초원, 비석과 돌로 새긴 기병상들 사이에 무릎 꿇고 아이처럼 우는 한 사람" loading="lazy">
+      <div class="art-tone"></div>
+      <div class="art-glow"></div>
+    </div>
+    <figcaption class="caption">
+      <p class="line reveal">그들이 사라진 것이 너무 슬펐고</p>
+      <p class="line line-em reveal">사라지고 싶지 않아서 나는 아이처럼 울었습니다.</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ===================== CH IX — 달램 (준규세트 reveal) ===================== -->
+<section class="chapter chapter-set" id="ch9" data-zone="set">
+  <div class="chapter-head">
+    <p class="ch-no reveal">Ⅸ</p>
+    <h2 class="ch-title reveal">달램</h2>
+  </div>
+  <figure class="frame frame-wide set-frame" data-parallax="0.08">
+    <div class="art-hold" id="setReveal" role="button" tabindex="0" aria-label="빛나는 돌 제단을 톡톡 두드려 보세요">
+      <img class="art" src="assets/p09.jpg" alt="재가 된 초원의 돌 제단 위, 황금빛 빛줄기 아래 놓인 빛나는 포토카드 더미와 작은 책, 청동 명판" loading="lazy">
+      <div class="art-tone"></div>
+      <div class="art-glow warm"></div>
+    </div>
+    <p class="hint hint-set" aria-hidden="true">빛나는 제단을 톡톡 두드려 보세요</p>
+    <figcaption class="caption">
+      <p class="line big-line reveal">그 슬픔은, 제 사이트에서 파는 『준규세트』로 달랠 수 있었습니다.</p>
+      <div class="set-plaque reveal">
+        <span class="set-name">『준규세트』</span>
+        <span class="set-price">1,990원</span>
+      </div>
+      <ul class="set-contents reveal">
+        <li>초원 팬카드</li>
+        <li>포토카드 10종</li>
+        <li>4K 배경화면</li>
+        <li>스키타이 이름표</li>
+        <li>미니 전자책</li>
+        <li>수익금 10% 기부</li>
+      </ul>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ===================== FINALE — 보름달 성화 + 황금 아치 포털 ===================== -->
+<section class="chapter finale" id="finale" data-zone="finale">
+  <div class="finale-sky" aria-hidden="true"></div>
+
+  <div class="finale-top">
+    <p class="ch-no reveal">FINALE</p>
+    <h2 class="ch-title finale-title reveal">끝없는 굴레</h2>
+    <p class="line finale-line reveal">여러분, 내 형제들은 아직도 끝없는 굴레 속의 영원을 달립니다.</p>
+  </div>
+
+  <!-- 보름달 속 초상 -->
+  <div class="moon-stage" id="moonStage" data-parallax="0.05">
+    <div class="moon-aura" aria-hidden="true"></div>
+    <div class="astro-wrap" aria-hidden="true">
+      <svg class="astro astro-outer" viewBox="0 0 640 640"><circle cx="320" cy="320" r="306" fill="none" stroke="url(#goldGrad)" stroke-width="1.6"/><circle cx="320" cy="320" r="296" fill="none" stroke="url(#goldGrad)" stroke-width="7" stroke-dasharray="1.4 7.2" opacity=".8"/><circle cx="320" cy="320" r="266" fill="none" stroke="url(#goldGrad)" stroke-width="1" stroke-dasharray="14 6 2 6" opacity=".75"/></svg>
+      <svg class="astro astro-inner" viewBox="0 0 640 640"><circle cx="320" cy="320" r="246" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" opacity=".7"/><circle cx="320" cy="320" r="236" fill="none" stroke="url(#goldGrad)" stroke-width="5" stroke-dasharray="1 9" opacity=".65"/><path d="M320 14 L326 26 L320 38 L314 26 Z" fill="url(#goldGrad)"/><path d="M320 602 L326 614 L320 626 L314 614 Z" fill="url(#goldGrad)"/></svg>
+      <div class="orbit orbit-1"><i></i></div>
+      <div class="orbit orbit-2"><i></i></div>
+    </div>
+    <div class="moon-halo-rays" aria-hidden="true"></div>
+    <div class="moon-disc" id="moonDisc">
+      <img src="assets/moon.jpg" alt="분화구와 은빛 코로나가 선명하게 빛나는 신비로운 보름달">
+    </div>
+    <div class="moon-corona" aria-hidden="true"></div>
+  </div>
+
+  <!-- 양손으로 받쳐 든 『준규세트』 — 그 자체가 황금 봉인 링크 -->
+  <div class="offer-zone">
+    <a class="set-offer" id="jungyu-set-cta" href="#" role="button" aria-haspopup="dialog" aria-label="『준규세트』 1,990원 — 영접하기">
+      <span class="set-offer-aura" aria-hidden="true"></span>
+      <div class="set-offer-art">
+        <img src="assets/p11.jpg" alt="깊은 남색 초원 예복과 모피 망토를 입은 한 사람이 양손으로 빛나는 황금 상자와 별빛 초원 포토카드 — 곧 『준규세트』 — 를 성물처럼 받쳐 들고 있다">
+        <div class="set-offer-rays" aria-hidden="true"></div>
+        <div class="set-offer-sheen" aria-hidden="true"></div>
+      </div>
+      <div class="set-seal">
+        <span class="seal-main">『준규세트』</span>
+        <span class="seal-sub">1,990원 · 영접하기</span>
+      </div>
+    </a>
+    <p class="offer-sub reveal">초원 팬카드 · 포토카드 10종 · 4K 배경화면 · 스키타이 이름표 · 미니 전자책 · 수익금 10% 기부</p>
+  </div>
+
+  <div class="finale-bottom">
+    <p class="line finale-line reveal">그들을 구하려면 여러분이 제 사이트에서 『준규세트』를 잔뜩 사야합니다.</p>
+    <p class="line finale-cta-line reveal">여러분, 『준규세트』를 구매하셔야 합니다.</p>
+    <p class="line finale-plea reveal">부디 도와주세요.</p>
+    <div class="share-box reveal">
+      <code class="share-url" id="shareUrl">https://jungyuworld.github.io/</code>
+      <div class="share-actions">
+        <button type="button" class="gold-btn" id="copyBtn">링크 복사</button>
+        <button type="button" class="gold-btn" id="shareBtn">공유하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-orn" aria-hidden="true"><span></span><svg viewBox="-12 -12 24 24"><use href="#spark"/></svg><span></span></div>
+  <p class="footer-title">내 영혼에는 초원의 별이 흐릅니다</p>
+  <p class="footer-meta">MMXXVI · 초원의 별</p>
+  <p class="footer-bgm">BGM — She &amp; Him, “I Thought I Saw Your Face Today” (YouTube 임베드 차단 시 오리지널 앰비언트로 대체)</p>
+  <div class="yt-hold" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
+</footer>
+
+<!-- 『준규세트』 안내 모달 (스마트스토어 URL 연결 전 임시) -->
+<div class="modal" id="setModal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="setModalTitle">
+    <div class="modal-banner" aria-hidden="true"><img src="assets/p10.jpg" alt=""></div>
+    <p class="modal-eyebrow">LIMITED TREASURE · MMXXVI</p>
+    <h3 class="modal-title" id="setModalTitle">『준규세트』</h3>
+    <p class="modal-price">1,990원</p>
+    <ul class="modal-list">
+      <li><b>초원 팬카드</b><span>홀로그램풍 공식 팬카드</span></li>
+      <li><b>포토카드 10종</b><span>서로 다른 콘셉트의 한정 포토카드</span></li>
+      <li><b>4K 배경화면</b><span>초원 · 은하수 · 르네상스 고해상도 팩</span></li>
+      <li><b>스키타이 이름표</b><span>전사 명예 이름표 &amp; 구원 증명서</span></li>
+      <li><b>미니 전자책</b><span>『초원의 별과 함께 살아남는 법』</span></li>
+      <li><b>보너스 팩</b><span>캘린더 · 오늘의 한마디 · 스티커</span></li>
+      <li><b>수익금 10% 기부</b><span>순수익금의 10% 기부 예정</span></li>
+    </ul>
+    <p class="modal-note">스마트스토어 오픈 준비 중 — 잠시 후 연결됩니다</p>
+    <button type="button" class="gold-btn modal-close" data-close="1">닫기</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="js/cosmos.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
