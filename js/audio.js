@@ -22,6 +22,8 @@
     _ambStep: 0,
     _noise: null,
     _master: null,
+    _fbAudio: undefined,
+    _fbAudioFailed: false,
 
     /* ---------- context ---------- */
     ensureCtx: function () {
@@ -199,7 +201,7 @@
       var self = this;
       function handler() {
         self.ensureCtx();
-        if (self.desired && self.ytState !== 'playing' && !self.ambientOn) self._tryPlay(false);
+        if (self.desired && self.ytState !== 'playing') self._tryPlay(false);
       }
       document.addEventListener('pointerdown', handler, { passive: true });
       document.addEventListener('keydown', handler, { passive: true });
@@ -216,8 +218,8 @@
       this.ensureCtx();
       if (this.ytFailed || this.ambientOn) {
         if (this.ambientOn) {
-          this.stopAmbient();
           this.desired = false;
+          this.stopFallback();
           this._setState('fallback-paused');
         } else {
           this.desired = true;
@@ -235,9 +237,52 @@
       }
     },
 
-    /* ---------- generative fallback (dreamy indigo ballad) ---------- */
+    /* ---------- fallback: original dreamy acoustic track (mp3) + generative synth bed ---------- */
+    _ensureFbAudio: function () {
+      if (this._fbAudio !== undefined) return this._fbAudio;
+      var self = this;
+      try {
+        if (!window.Audio) { this._fbAudio = null; return null; }
+        var a = new Audio('assets/bgm_ambient.mp3');
+        a.loop = true;
+        a.preload = 'auto';
+        a.volume = 0.55;
+        a.addEventListener('playing', function () { self.stopSynth(); self.ambientOn = true; self._setState('fallback'); });
+        a.addEventListener('error', function () { self._fbAudioFailed = true; self.startAmbient(); });
+        this._fbAudio = a;
+      } catch (e) { this._fbAudio = null; }
+      return this._fbAudio;
+    },
+    _useFallback: function () {
+      if (this.ambientOn) {
+        var a0 = this._ensureFbAudio();
+        if (a0 && a0.paused && !this._fbAudioFailed) { try { var p0 = a0.play(); if (p0 && p0.catch) p0.catch(function () {}); } catch (e0) {} }
+        return;
+      }
+      this.ensureCtx();
+      this.ambientOn = true;
+      this._setState('fallback');
+      var self = this;
+      var a = this._ensureFbAudio();
+      if (a && !this._fbAudioFailed) {
+        try {
+          var pr = a.play();
+          if (pr && pr.catch) pr.catch(function () {
+            // autoplay blocked until a gesture: soft synth bed while waiting
+            self.startAmbient();
+          });
+        } catch (e) { this.startAmbient(); }
+      } else {
+        this.startAmbient();
+      }
+    },
+    stopFallback: function () {
+      this.ambientOn = false;
+      if (this._fbAudio && !this._fbAudio.paused) { try { this._fbAudio.pause(); } catch (e) {} }
+      this.stopSynth();
+    },
     startAmbient: function () {
-      if (this.ambientOn) return;
+      if (this._ambTimer) return;
       var ctx = this.ctx; if (!ctx) return;
       this.ambientOn = true;
       this._setState('fallback');
@@ -278,15 +323,8 @@
         playChord(chords[self._ambStep]);
       }, 6000);
     },
-    stopAmbient: function () {
-      this.ambientOn = false;
+    stopSynth: function () {
       if (this._ambTimer) { clearInterval(this._ambTimer); this._ambTimer = null; }
-    },
-    _useFallback: function () {
-      if (this.ambientOn) return;
-      this.ensureCtx();
-      if (!this.ctx) return;
-      this.startAmbient();
     }
   };
 
