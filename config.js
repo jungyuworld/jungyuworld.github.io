@@ -6,7 +6,7 @@
    비어 있으면 클릭 시 구성 안내 모달이 열립니다.
    ========================================================= */
 window.JUNGYU_CONFIG = {
-  JUNGYU_SET_URL: '',
+  JUNGYU_SET_URL: 'https://smartstore.naver.com/thestandardlab/products/13972935976',
   JUNGYU_SET_NAME: '『준규세트』',
   JUNGYU_SET_PRICE: '1,990원',
   JUNGYU_SET_CONTENTS: [
