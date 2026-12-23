@@ -206,6 +206,10 @@
       document.addEventListener('pointerdown', handler, { passive: true });
       document.addEventListener('keydown', handler, { passive: true });
       document.addEventListener('wheel', handler, { passive: true });
+      document.addEventListener('touchstart', handler, { passive: true });
+      // first scroll also tries to start the music (autoplay attempt on entry)
+      var onFirstScroll = function () { handler(); window.removeEventListener('scroll', onFirstScroll); };
+      window.addEventListener('scroll', onFirstScroll, { passive: true });
     },
     requestPlayFromGesture: function () {
       this.ensureCtx();

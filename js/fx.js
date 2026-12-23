@@ -120,7 +120,9 @@
     wake:      { rate: 5, spawn: spawnMote },
     weathered: { rate: isMobile ? 9 : 14, spawn: spawnAsh },
     set:       { rate: 9, spawn: function () { spawnOrbitGold(); } },
-    finale:    { rate: isMobile ? 7 : 11, spawn: function () { Math.random() < 0.6 ? spawnPollen() : spawnGoldDust(); } }
+    finale:    { rate: isMobile ? 7 : 11, spawn: function () { Math.random() < 0.6 ? spawnPollen() : spawnGoldDust(); }, shoot: true },
+    silence:   { rate: isMobile ? 2 : 3, spawn: spawnDust, shoot: true },
+    reveal:    { rate: isMobile ? 10 : 16, spawn: function () { Math.random() < 0.55 ? spawnGoldDust() : spawnPollen(); } }
   };
   function spawnOrbitGold() {
     var a = rand(0, 6.283), rad = rand(60, 220);
@@ -327,8 +329,18 @@
   requestAnimationFrame(frame);
 
   /* ---------- public API ---------- */
+  var CLEAN_ON_ENTER = { set: true, silence: true, reveal: true, finale: true, wake: true };
   window.FX = {
-    setZone: function (z) { if (ZONE_TABLE[z]) zone = z; },
+    setZone: function (z) {
+      if (!ZONE_TABLE[z]) return;
+      if (CLEAN_ON_ENTER[z] && z !== zone) {
+        for (var ci = particles.length - 1; ci >= 0; ci--) {
+          var k = particles[ci].k;
+          if (k === 'crow' || k === 'ash' || k === 'streak') particles.splice(ci, 1);
+        }
+      }
+      zone = z;
+    },
     getZone: function () { return zone; },
     setGallop: function (v) { targetEnergy = Math.max(0, Math.min(1, v)); },
     setPlush: function (x, y) { plush.x = x; plush.y = y; },

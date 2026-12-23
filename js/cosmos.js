@@ -9,10 +9,11 @@
   if (!canvas) return;
 
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var state = { scroll: 0, px: 0, py: 0 };
+  var state = { scroll: 0, px: 0, py: 0, tint: [0.9, 0.95, 1.1], tintTarget: [0.9, 0.95, 1.1] };
   window.Cosmos = {
     setScroll: function (v) { state.scroll = v; },
-    setPointer: function (nx, ny) { state.px = nx; state.py = ny; }
+    setPointer: function (nx, ny) { state.px = nx; state.py = ny; },
+    setMood: function (r, g, b) { state.tintTarget = [r, g, b]; }
   };
   if (reduced) return;
 
@@ -31,7 +32,7 @@
 
   var FRAG = [
     'precision highp float;',
-    'uniform vec2 u_res; uniform float u_t; uniform vec2 u_ptr; uniform float u_scroll;',
+    'uniform vec2 u_res; uniform float u_t; uniform vec2 u_ptr; uniform float u_scroll; uniform vec3 u_tint;',
     'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }',
     'float noise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);',
     '  return mix(mix(hash(i), hash(i+vec2(1.0,0.0)), f.x), mix(hash(i+vec2(0.0,1.0)), hash(i+vec2(1.0,1.0)), f.x), f.y); }',
@@ -71,6 +72,7 @@
     '  float v = 1.0 - 0.55*dot(uv*vec2(0.75, 0.9), uv*vec2(0.75, 0.9));',
     '  col *= clamp(v, 0.25, 1.0);',
     '  col *= 1.0 - u_scroll*0.22;',
+    '  col *= mix(vec3(1.0), u_tint, 0.55);',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
   ].join('\n');
@@ -107,6 +109,7 @@
   var uT = gl.getUniformLocation(prog, 'u_t');
   var uPtr = gl.getUniformLocation(prog, 'u_ptr');
   var uScroll = gl.getUniformLocation(prog, 'u_scroll');
+  var uTint = gl.getUniformLocation(prog, 'u_tint');
 
   var w = 0, h = 0, running = true, lost = false;
   function resize() {
@@ -135,6 +138,10 @@
     gl.uniform1f(uT, (now - start) / 1000);
     gl.uniform2f(uPtr, smx, smy);
     gl.uniform1f(uScroll, state.scroll);
+    state.tint[0] += (state.tintTarget[0] - state.tint[0]) * 0.035;
+    state.tint[1] += (state.tintTarget[1] - state.tint[1]) * 0.035;
+    state.tint[2] += (state.tintTarget[2] - state.tint[2]) * 0.035;
+    gl.uniform3f(uTint, state.tint[0], state.tint[1], state.tint[2]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   requestAnimationFrame(frame);

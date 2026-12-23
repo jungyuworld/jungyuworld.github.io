@@ -1,45 +1,79 @@
 /* =========================================================
-   main.js — scroll life, interactions, 『준규세트』 CTA, audio glue
+   main.js — scroll life, interactions, 『준규세트』 link, audio glue
+   (full-bleed scroll webtoon v3)
    ========================================================= */
 (function () {
   'use strict';
   var doc = document;
+  var root = doc.documentElement;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function $(s, r) { return (r || doc).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
+  /* ================= 0. opening boot (iris of starlight) ================= */
+  function boot() { root.classList.add('ready'); }
+  var heroImg = $('.hero-art');
+  if (heroImg) {
+    var booted = false;
+    var once = function () { if (!booted) { booted = true; setTimeout(boot, 60); } };
+    if (heroImg.complete) once();
+    else { heroImg.addEventListener('load', once); heroImg.addEventListener('error', once); }
+    setTimeout(once, 1100);
+  } else boot();
+
   /* ================= 1. reveal on scroll ================= */
-  var revealEls = $$('.reveal');
+  var revealEls = $$('.reveal, .silence-line');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
       });
-    }, { threshold: 0.16, rootMargin: '0px 0px -5% 0px' });
+    }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
     revealEls.forEach(function (el) {
-      var sibs = el.parentNode ? Array.prototype.slice.call(el.parentNode.children).filter(function (c) { return c.classList.contains('reveal'); }) : [];
+      var sibs = el.parentNode ? Array.prototype.slice.call(el.parentNode.children).filter(function (c) {
+        return c.classList.contains('reveal');
+      }) : [];
       var idx = sibs.indexOf(el);
-      if (idx > 0) el.style.transitionDelay = (Math.min(idx, 4) * 0.13).toFixed(2) + 's';
+      if (idx > 0) el.style.transitionDelay = (Math.min(idx, 4) * 0.14).toFixed(2) + 's';
       io.observe(el);
     });
   } else {
     revealEls.forEach(function (el) { el.classList.add('in'); });
   }
 
-  /* ================= 2. progress & zones ================= */
-  var progressBar = doc.getElementById('progressBar');
+  /* ================= 2. scroll state, zones, moods ================= */
   var sections = $$('[data-zone]');
   var activeZone = 'opening';
   var scrollY = window.pageYOffset || 0;
   var vh = window.innerHeight;
+
+  var MOODS = {
+    opening: 'night', riders: 'night', parchment: 'ember', sleep: 'rose', gallop: 'violet',
+    freedom: 'gold', ruins: 'eclipse', wake: 'rose', weathered: 'ash', set: 'radiance',
+    finale: 'moon', silence: 'void', reveal: 'moon'
+  };
+  var COSMOS_TINT = {
+    night: [0.9, 0.95, 1.1], ember: [1.16, 1.02, 0.84], violet: [1.0, 0.9, 1.12],
+    gold: [1.16, 1.06, 0.84], eclipse: [1.22, 0.82, 0.78], rose: [1.12, 1.0, 0.98],
+    ash: [0.88, 0.94, 1.0], radiance: [1.2, 1.08, 0.84], moon: [1.0, 1.06, 1.1], void: [0.72, 0.78, 0.95]
+  };
+  var moodEls = $$('.mood i');
+  function setMood(zone) {
+    var m = MOODS[zone] || 'night';
+    moodEls.forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-m') === m); });
+    var t = COSMOS_TINT[m];
+    if (window.Cosmos && window.Cosmos.setMood) window.Cosmos.setMood(t[0], t[1], t[2]);
+  }
+  setMood('opening');
 
   function updateActiveZone() {
     var mid = scrollY + vh * 0.5;
     var best = null;
     for (var i = 0; i < sections.length; i++) {
       var s = sections[i];
-      if (mid >= s.offsetTop && mid < s.offsetTop + s.offsetHeight) { best = s; break; }
+      var top = s.offsetTop;
+      if (mid >= top && mid < top + s.offsetHeight) { best = s; break; }
     }
     if (!best) {
       var bd = Infinity;
@@ -53,36 +87,64 @@
     if (z !== activeZone) {
       activeZone = z;
       if (window.FX) window.FX.setZone(z);
+      setMood(z);
     }
   }
 
+  /* ================= 3. scroll arrow ================= */
+  var scrollArrow = doc.getElementById('scrollArrow');
+  function updateArrow() {
+    if (!scrollArrow) return;
+    scrollArrow.classList.toggle('gone', scrollY > 40);
+  }
+
+  /* ================= 4. parallax measure ================= */
+  var parallaxEls = $$('[data-parallax]');
+  var measured = [];
+  function measure() {
+    vh = window.innerHeight;
+    var sy = window.pageYOffset || doc.documentElement.scrollTop;
+    measured = parallaxEls.map(function (el, i) {
+      var r = el.getBoundingClientRect();
+      return {
+        el: el, top: r.top + sy, h: r.height,
+        sp: parseFloat(el.getAttribute('data-parallax')) || 0.1,
+        zoom: parseFloat(el.getAttribute('data-zoom')) || 1.06,
+        i: i
+      };
+    });
+  }
+  measure();
+  window.addEventListener('resize', function () { measure(); onScroll(); }, { passive: true });
+  window.addEventListener('orientationchange', function () { setTimeout(measure, 300); }, { passive: true });
+  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(measure);
+  setTimeout(measure, 700);
+  setTimeout(measure, 2200);
+
+  /* ================= 5. scroll handler ================= */
+  var heroStage = $('.hero-stage');
   function onScroll() {
     scrollY = window.pageYOffset || doc.documentElement.scrollTop;
     vh = window.innerHeight;
     var max = doc.documentElement.scrollHeight - vh;
     var p = max > 0 ? scrollY / max : 0;
-    if (progressBar) progressBar.style.width = (p * 100).toFixed(2) + '%';
     if (window.Cosmos) window.Cosmos.setScroll(p);
     updateActiveZone();
+    updateArrow();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { vh = window.innerHeight; onScroll(); }, { passive: true });
   onScroll();
 
-  /* ================= 3. pointer tracking ================= */
-  var pointer = { x: -999, y: -999, active: false };
+  /* ================= 6. pointer tracking ================= */
   doc.addEventListener('pointermove', function (e) {
-    pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
     if (window.FX) window.FX.setPointer(e.clientX, e.clientY, true);
   }, { passive: true });
   doc.addEventListener('pointerleave', function () {
-    pointer.active = false;
     if (window.FX) window.FX.setPointer(-999, -999, false);
   }, { passive: true });
 
-  /* ================= 4. opening interactions ================= */
+  /* ================= 7. opening — star burst on touch ================= */
   var opening = doc.getElementById('opening');
-  var enterBtn = doc.getElementById('enterBtn');
   if (opening) {
     opening.addEventListener('pointerdown', function (e) {
       if (e.target.closest && e.target.closest('button, a')) return;
@@ -90,15 +152,8 @@
       if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxWhoosh();
     });
   }
-  if (enterBtn) {
-    enterBtn.addEventListener('click', function () {
-      if (window.AudioEngine) window.AudioEngine.requestPlayFromGesture();
-      var ch1 = doc.getElementById('ch1');
-      if (ch1) ch1.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    });
-  }
 
-  /* ================= 5. parchment scratch ================= */
+  /* ================= 8. parchment scratch ================= */
   $$('.scratch-frame').forEach(function (frame) {
     var cv = frame.querySelector('.dust');
     if (!cv) return;
@@ -109,9 +164,9 @@
       if (r.width < 10) return;
       cv.width = Math.round(r.width); cv.height = Math.round(r.height);
       ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 0.94;
+      ctx.globalAlpha = 0.68;
       var g = ctx.createLinearGradient(0, 0, cv.width, cv.height);
-      g.addColorStop(0, '#5b4a33'); g.addColorStop(0.5, '#7a664a'); g.addColorStop(1, '#493a27');
+      g.addColorStop(0, '#6e5b43'); g.addColorStop(0.5, '#907a59'); g.addColorStop(1, '#5c4b35');
       ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.globalAlpha = 1;
       var n = Math.floor(cv.width * cv.height / 700);
@@ -122,9 +177,8 @@
         ctx.fillRect(x, y, rr, rr);
       }
       var hz = ctx.createRadialGradient(cv.width / 2, cv.height / 2, cv.width * 0.08, cv.width / 2, cv.height / 2, cv.width * 0.76);
-      hz.addColorStop(0, 'rgba(120,100,72,0)'); hz.addColorStop(1, 'rgba(38,28,14,.8)');
+      hz.addColorStop(0, 'rgba(120,100,72,0)'); hz.addColorStop(1, 'rgba(38,28,14,.66)');
       ctx.fillStyle = hz; ctx.fillRect(0, 0, cv.width, cv.height);
-      // faint hints peeking through the dust
       ctx.globalCompositeOperation = 'destination-out';
       for (var k = 0; k < 14; k++) {
         var hx = Math.random() * cv.width, hy = Math.random() * cv.height;
@@ -151,7 +205,7 @@
       if (!revealed && clears > 24) {
         revealed = true;
         frame.classList.add('revealed');
-        var hint = frame.querySelector('.hint');
+        var hint = frame.querySelector('.hint-mark');
         if (hint) hint.classList.add('done');
         if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxSparkle();
       }
@@ -167,7 +221,7 @@
     });
   });
 
-  /* ================= 6. gallop ================= */
+  /* ================= 9. gallop ================= */
   var gallopFrame = doc.getElementById('gallopFrame');
   var gState = { energy: 0, dragging: false, lastX: 0, lastT: 0, lastHoof: 0, hint: null };
   function setGallopEnergy(v) {
@@ -178,7 +232,7 @@
   }
   if (gallopFrame) {
     var gHold = gallopFrame.querySelector('.art-hold');
-    gState.hint = gallopFrame.querySelector('.hint');
+    gState.hint = gallopFrame.querySelector('.hint-mark');
     gHold.addEventListener('pointerdown', function (e) {
       gState.dragging = true;
       gState.lastX = e.clientX; gState.lastT = performance.now();
@@ -194,22 +248,18 @@
       var speed = Math.abs(dx) / dt * 1000;
       gState.lastX = e.clientX; gState.lastT = now;
       setGallopEnergy(clamp(gState.energy * 0.78 + Math.min(1, speed / 650) * 0.7, 0, 1));
-      if (gState.energy > 0.35 && gState.hint) gState.hint.classList.add('done');
+      if (gState.energy > 0.35 && gState.hint && !gState.hint.classList.contains('done')) gState.hint.classList.add('done');
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
       gHold.addEventListener(ev, function () { gState.dragging = false; });
     });
   }
 
-  /* ================= 7. CH IX · 『준규세트』 reveal + flash ================= */
+  /* ================= 10. silent altar — gold burst on tap ================= */
   var setReveal = doc.getElementById('setReveal');
-  var setTaps = 0;
   function setBurst(x, y) {
     if (window.FX) { window.FX.goldBurst(x, y, 36); window.FX.setPlush(x, y); }
     if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxSparkle();
-    setTaps++;
-    if (setTaps === 3) showToast('빛이 쏟아진다 — 『준규세트』');
-    else if (setTaps === 8) showToast('이제, 성물을 영접하러 가실 시간');
   }
   if (setReveal) {
     setReveal.addEventListener('pointerdown', function (e) { setBurst(e.clientX, e.clientY); });
@@ -221,27 +271,39 @@
       }
     });
   }
-  var ch9 = doc.getElementById('ch9');
-  if (ch9 && 'IntersectionObserver' in window) {
-    var flashed = false;
-    var flash = doc.createElement('div');
-    flash.className = 'flashfx'; flash.setAttribute('aria-hidden', 'true');
-    doc.body.appendChild(flash);
-    var io9 = new IntersectionObserver(function (entries) {
+
+  /* ================= 11. REVEAL — slam-in + gold flash ================= */
+  var revealStage = doc.getElementById('revealStage');
+  if (revealStage && 'IntersectionObserver' in window) {
+    var revealFig = revealStage.querySelector('.reveal-figure');
+    var revealFired = false;
+    function fireReveal() {
+      if (revealFired) return;
+      revealFired = true;
+      revealStage.classList.add('is-live');
+      var flash = doc.createElement('div');
+      flash.className = 'flashfx'; flash.setAttribute('aria-hidden', 'true');
+      doc.body.appendChild(flash);
+      requestAnimationFrame(function () { flash.classList.add('go'); });
+      setTimeout(function () { if (flash.parentNode) flash.parentNode.removeChild(flash); }, 1200);
+      if (window.FX) {
+        var cx = window.innerWidth / 2, cy = window.innerHeight * 0.42;
+        window.FX.goldBurst(cx, cy, 46);
+        window.FX.setPlush(cx, cy);
+      }
+      if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxChime();
+    }
+    var ioR = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting && !flashed) {
-          flashed = true;
-          io9.disconnect();
-          flash.classList.add('go');
-          setTimeout(function () { flash.classList.remove('go'); }, 1000);
-          if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxSparkle();
-        }
+        if (en.isIntersecting) { ioR.disconnect(); fireReveal(); }
       });
-    }, { threshold: 0.32 });
-    io9.observe(ch9);
+    }, { threshold: 0.3, rootMargin: '0px 0px -16% 0px' });
+    ioR.observe(revealFig || revealStage);
+  } else if (revealStage) {
+    revealStage.classList.add('is-live');
   }
 
-  /* ================= 8. 『준규세트』 CTA / modal ================= */
+  /* ================= 12. 『준규세트』 CTA / modal ================= */
   var toastEl = doc.getElementById('toast');
   var toastTimer = null;
   function showToast(msg) {
@@ -249,7 +311,7 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2500);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
   }
 
   var CFG = window.JUNGYU_CONFIG || {};
@@ -276,6 +338,7 @@
       setCta.setAttribute('target', '_blank');
       setCta.setAttribute('rel', 'noopener noreferrer');
       setCta.removeAttribute('aria-haspopup');
+      setCta.removeAttribute('role');
       setCta.setAttribute('aria-label', '『준규세트』 1,990원 구매하러 가기 (새 탭에서 열림)');
     } else {
       setCta.setAttribute('href', '#');
@@ -295,10 +358,8 @@
     });
   }
 
-  /* ================= 9. copy / share ================= */
+  /* ================= 13. share (tiny text link) ================= */
   var SITE_URL = (CFG.SITE_URL || 'https://jungyuworld.github.io/').trim();
-  var shareUrlEl = doc.getElementById('shareUrl');
-  if (shareUrlEl) shareUrlEl.textContent = SITE_URL;
   function fallbackCopy(text) {
     var ta = doc.createElement('textarea');
     ta.value = text;
@@ -311,34 +372,33 @@
     doc.body.removeChild(ta);
     return ok;
   }
-  var copyBtn = doc.getElementById('copyBtn');
-  if (copyBtn) {
-    copyBtn.addEventListener('click', function () {
-      var done = function () { showToast('링크를 복사했어요 — ' + SITE_URL); if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxChime(); };
-      var fail = function () { if (fallbackCopy(SITE_URL)) done(); else showToast('주소를 길게 눌러 복사해 주세요'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(SITE_URL).then(done).catch(fail);
-      } else fail();
-    });
-  }
   var shareBtn = doc.getElementById('shareBtn');
   if (shareBtn) {
+    var shareLabel = shareBtn.textContent;
+    var shareTimer = null;
+    var showCopied = function () {
+      shareBtn.textContent = '복사됨';
+      clearTimeout(shareTimer);
+      shareTimer = setTimeout(function () { shareBtn.textContent = shareLabel; }, 1500);
+    };
     shareBtn.addEventListener('click', function () {
       if (navigator.share) {
-        navigator.share({
-          title: '내 영혼에는 초원의 별이 흐릅니다',
-          text: '그들을 구하려면 여러분이 제 사이트에서 『준규세트』를 잔뜩 사야합니다. 부디 도와주세요.',
-          url: SITE_URL
-        }).catch(function () {});
+        navigator.share({ title: '초원의 별', url: SITE_URL }).catch(function () {});
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SITE_URL).then(showCopied).catch(function () {
+          if (fallbackCopy(SITE_URL)) showCopied(); else showToast('주소를 길게 눌러 복사해 주세요');
+        });
       } else if (fallbackCopy(SITE_URL)) {
-        showToast('링크를 복사했어요 — ' + SITE_URL);
+        showCopied();
       } else {
         showToast('주소를 길게 눌러 복사해 주세요');
       }
     });
   }
 
-  /* ================= 10. audio ================= */
+  /* ================= 14. audio ================= */
   var bgmToggle = doc.getElementById('bgmToggle');
   if (bgmToggle) {
     bgmToggle.addEventListener('click', function () {
@@ -350,34 +410,49 @@
     window.AudioEngine.init();
   }
 
-  /* ================= 11. rAF life loop ================= */
-  var frames = $$('.frame');
+  /* ================= 15. rAF life loop ================= */
   var lastNow = performance.now();
   var hbLast = 0;
   var setCenterTick = 0;
+  var lineHeart = doc.querySelector('.line-heart');
+  var lastHeroKey = '';
+  var lastHeroOp = '';
 
-  function loop(now) {
-    requestAnimationFrame(loop);
+  function frame(now) {
+    requestAnimationFrame(frame);
     if (doc.hidden) { lastNow = now; return; }
     var dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
     lastNow = now;
-    var vhNow = window.innerHeight;
+    var vhNow = window.innerHeight || vh;
 
-    /* breathing ken-burns parallax for framed art */
     if (!reduced) {
-      for (var i = 0; i < frames.length; i++) {
-        var f = frames[i];
-        var r = f.getBoundingClientRect();
-        if (r.bottom < -120 || r.top > vhNow + 120) continue;
-        var art = f.querySelector('.art');
-        if (!art) continue;
-        var sp = parseFloat(f.getAttribute('data-parallax') || '0.1');
-        var cd = (r.top + r.height / 2 - vhNow / 2) / vhNow;
-        var amp = 30 * (sp / 0.1);
-        var py = clamp(-cd * amp, -amp, amp);
-        var zoom = 1.05 + 0.022 * Math.sin(now * 0.00042 + i * 1.7);
-        f.style.setProperty('--py', py.toFixed(2) + 'px');
-        f.style.setProperty('--zoom', zoom.toFixed(4));
+      /* opening hero — lag + zoom-in = pulled into the painting */
+      if (heroStage) {
+        var hp = clamp(scrollY / vhNow, 0, 1.5);
+        var heroKey = scrollY.toFixed(1) + '|' + hp.toFixed(4);
+        if (heroKey !== lastHeroKey) {
+          lastHeroKey = heroKey;
+          heroStage.style.transform = 'translate3d(0,' + (scrollY * 0.42).toFixed(1) + 'px,0) scale(' + (1 + hp * 0.14).toFixed(4) + ')';
+          var heroOp = clamp(1 - Math.max(0, hp - 0.62) / 0.75, 0, 1).toFixed(3);
+          if (heroOp !== lastHeroOp) { lastHeroOp = heroOp; heroStage.style.opacity = heroOp; }
+        }
+      }
+      /* cuts — parallax + scroll-linked ken burns */
+      for (var i = 0; i < measured.length; i++) {
+        var m = measured[i];
+        var screenTop = m.top - scrollY;
+        if (screenTop > vhNow * 1.3 || screenTop + m.h < -vhNow * 0.4) continue;
+        var mid = scrollY + vhNow / 2;
+        var p = clamp((mid - (m.top + m.h / 2)) / ((m.h + vhNow) / 2), -1, 1);
+        var amp = 28 * (m.sp / 0.1);
+        var py = -p * amp;
+        var zoom = m.zoom + 0.028 * Math.sin(now * 0.00033 + m.i * 1.7) + 0.03 * (1 - Math.abs(p));
+        if (Math.abs(py - (m.lpy === undefined ? 999 : m.lpy)) > 0.25) {
+          m.lpy = py;
+          m.el.style.setProperty('--py', py.toFixed(1) + 'px');
+          m.el.style.setProperty('--p', p.toFixed(3));
+        }
+        m.el.style.setProperty('--zoom', zoom.toFixed(4));
       }
     }
 
@@ -397,15 +472,12 @@
       hbLast = now;
       window.AudioEngine.sfxHeartbeat();
     }
-    if (activeZone === 'wake') {
-      var hl = doc.querySelector('.line-heart');
-      if (hl && hl.classList.contains('in')) {
-        var s = 1 + 0.015 * Math.pow(Math.max(0, Math.sin(now * 0.0042)), 8);
-        hl.style.textShadow = '0 0 ' + (18 + 26 * s) + 'px rgba(255,140,120,' + (0.25 + 0.35 * (s - 1) * 40).toFixed(2) + ')';
-      }
+    if (activeZone === 'wake' && lineHeart && lineHeart.classList.contains('in')) {
+      var s = 1 + 0.015 * Math.pow(Math.max(0, Math.sin(now * 0.0042)), 8);
+      lineHeart.style.textShadow = '0 0 ' + (16 + 26 * s) + 'px rgba(255,140,120,' + (0.22 + 0.3 * (s - 1) * 40).toFixed(2) + '), 0 2px 14px rgba(0,0,0,.85)';
     }
 
-    /* set reveal center for orbiting gold (only near CH IX) */
+    /* altar center for orbiting gold (only near CH IX) */
     if (setReveal && activeZone === 'set') {
       setCenterTick += dt;
       if (setCenterTick > 0.25) {
@@ -415,5 +487,5 @@
       }
     }
   }
-  requestAnimationFrame(loop);
+  requestAnimationFrame(frame);
 })();
