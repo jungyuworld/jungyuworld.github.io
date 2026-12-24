@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VIDEO_ID = 'O_PWKci1RcA';
+  var VIDEO_ID = 'hG1gbOjWWdI'; // Norihiro Tsuru - Last Carnival (Acoustic Cafe)
 
   var AudioEngine = {
     ctx: null,
@@ -193,9 +193,10 @@
       clearTimeout(this._blockTimer);
       this._blockTimer = setTimeout(function () {
         if (self.ytState !== 'playing' && !self.ytFailed && !self.ambientOn) {
-          // 유튜브 임베드가 재생을 거부(차단/403 등)하면 오리지널 앰비언트 폴백으로 자동 전환
-          self.ytFailed = true;
-          if (self.desired) self._useFallback(); else self._setState('blocked');
+          // 버퍼링·모바일 첫 터치 대기 중일 수도 있으므로 강제 폴백하지 않는다.
+          // 대기 상태(blocked)만 표시하고, 다음 터치/스크롤에서 _tryPlay가 She & Him 재생을 다시 시도한다.
+          // 실제 onError(100/101/150 등)가 났을 때만 _ytError → _useFallback 으로 넘어간다.
+          self._setState('blocked');
         }
       }, 2400);
     },

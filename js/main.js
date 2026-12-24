@@ -13,7 +13,7 @@
 
   /* ================= 0. opening boot (iris of starlight) ================= */
   function boot() { root.classList.add('ready'); }
-  var heroImg = $('.hero-art');
+  var heroImg = $('.hero-art-fallback') || $('.hero-art');
   if (heroImg) {
     var booted = false;
     var once = function () { if (!booted) { booted = true; setTimeout(boot, 60); } };
@@ -116,6 +116,55 @@
   setTimeout(measure, 700);
   setTimeout(measure, 2200);
 
+  /* ================= 4b. '그 슬픔은,' 배경 — 르네상스 우는 얼굴 스크롤 줌인 ================= */
+  var sorrowBg = doc.getElementById('sorrowBg');
+  var sorrowCv = doc.querySelector('.sorrow-art');
+  var silenceSec = doc.getElementById('silence');
+  var revealSec = doc.getElementById('revealStage');
+  var lastSorrowKey = '';
+  function updateSorrow() {
+    if (!sorrowBg || !silenceSec) return;
+    var vhNow = window.innerHeight || vh;
+    var sTop = silenceSec.offsetTop;
+    var sH = silenceSec.offsetHeight;
+    var sMid = sTop + sH * 0.5;
+    /* A: silence가 화면 아래에서 막 보이기 시작 → '그 슬픔은,'이 아랫쪽에 걸릴 때(peak)
+       B: peak → revealStage가 화면에 올라오기 시작할 때 (0.52 → 0.12, 1.04 → 1.16)
+       C: reveal 진입 → 서서히 0 (p11 반전에 자리를 비켜준다) */
+    var startY = sTop - vhNow * 0.95;
+    var peakY = sMid - vhNow * 0.78;
+    var endY = (revealSec ? revealSec.offsetTop : sTop + sH) - vhNow * 0.55;
+    if (endY < peakY + vhNow * 0.3) endY = peakY + vhNow * 0.3;
+    var goneY = endY + vhNow * 0.45;
+    var op, sc;
+    if (scrollY <= peakY) {
+      var a = clamp((scrollY - startY) / Math.max(1, peakY - startY), 0, 1);
+      a = a * a * (3 - 2 * a);
+      op = 0.52 * a;
+      sc = 0.88 + 0.16 * a;
+    } else if (scrollY <= endY) {
+      var b = clamp((scrollY - peakY) / Math.max(1, endY - peakY), 0, 1);
+      b = b * b * (3 - 2 * b);
+      op = 0.52 - 0.40 * b;
+      sc = 1.04 + 0.12 * b;
+    } else {
+      var c = clamp((scrollY - endY) / Math.max(1, goneY - endY), 0, 1);
+      c = c * c * (3 - 2 * c);
+      op = 0.12 * (1 - c);
+      sc = 1.16 + 0.04 * c;
+    }
+    var key = op.toFixed(3) + '|' + sc.toFixed(3);
+    if (key !== lastSorrowKey) {
+      var wasOn = lastSorrowKey !== '' && sorrowBg.classList.contains('on');
+      lastSorrowKey = key;
+      sorrowBg.style.opacity = op.toFixed(3);
+      sorrowBg.style.transform = 'translate(-51%,-41%) scale(' + sc.toFixed(3) + ')';
+      var isOn = op > 0.004;
+      sorrowBg.classList.toggle('on', isOn);
+      if (isOn !== wasOn && window.LiveVideo) window.LiveVideo.setActive(sorrowCv, isOn);
+    }
+  }
+
   /* ================= 5. scroll handler ================= */
   var heroStage = $('.hero-stage');
   function onScroll() {
@@ -126,6 +175,7 @@
     if (window.Cosmos) window.Cosmos.setScroll(p);
     updateActiveZone();
     updateArrow();
+    updateSorrow();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
@@ -191,6 +241,8 @@
         var dg = (cv.dataset.diag || '').split(',').map(Number);
         var dm = (cv.dataset.dome || '').split(',').map(Number);
         var fw = parseFloat(cv.dataset.fw || '36');
+        var tp = parseFloat(cv.dataset.top || '0');
+        var sd = parseFloat(cv.dataset.sides || '0');
         var sst = function (e0, e1, x) { var t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
         for (var py = 0; py < Hc; py++) {
           var iy = py / Hc * IH;
@@ -202,6 +254,9 @@
               b = b + (dm[2] - b) * wgt;
             }
             var av = 1 - sst(b - fw, b + fw, iy);
+            // v4.1: 패널(WEBP)과 똑같이 상단·좌우 알파 페더도 적용 — 먼지 판의 사각 윗변/옆변이 보이지 않는다
+            if (tp > 0) av *= sst(0, tp, iy);
+            if (sd > 0) av *= sst(0, sd, ix) * (1 - sst(IW - sd, IW, ix));
             if (av < 1) {
               var oi = (py * Wc + px) * 4 + 3;
               data.data[oi] = Math.round(data.data[oi] * av);
@@ -432,6 +487,24 @@
     window.AudioEngine.init();
   }
 
+  /* ================= 14b. lossless offscreen pause ================= */
+  if ('IntersectionObserver' in window) {
+    var pauseEls = $$('.cut, .opening, .reveal-stage');
+    // 화면 밖: CSS 애니메이션 일시정지 (.is-off) — 화면에 들어오면 즉시 100% 재개
+    var ioOff = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        en.target.classList.toggle('is-off', !en.isIntersecting);
+      });
+    }, { rootMargin: '12% 0px 12% 0px', threshold: 0 });
+    // 화면 근처(±35%): 그때만 will-change:transform 으로 레이어 승격 (.is-near)
+    var ioNear = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        en.target.classList.toggle('is-near', en.isIntersecting);
+      });
+    }, { rootMargin: '35% 0px 35% 0px', threshold: 0 });
+    pauseEls.forEach(function (el) { ioOff.observe(el); ioNear.observe(el); });
+  }
+
   /* ================= 15. rAF life loop ================= */
   var lastNow = performance.now();
   var hbLast = 0;
@@ -471,11 +544,16 @@
           m.el.style.setProperty('--p', p.toFixed(3));
           if (m.art) {
             if (m.el.classList.contains('cut--ch6')) {
-              /* 거상이 스크롤에 따라 서서히 기울어지며 모래로 꺼져 내려간다 */
+              /* 거상이 스크롤에 따라 고개를 젖히며 우하단으로 무너져 내린다
+                 rotate -2.2°→+5.8°, translateY 0→46px(+우측 0→10px), scale 1.02→1.07
+                 (명암·일식 그림자 깊어짐은 CSS --fall 로 처리) */
               var fall = (p + 1) * 0.5;
-              var tilt = -1.4 + fall * 3.8;
-              var dy = fall * fall * 22;
-              m.art.style.transform = 'translate3d(0,' + dy.toFixed(1) + 'px,0) rotate(' + tilt.toFixed(2) + 'deg) scale(' + (1.004 + 0.010 * (1 - Math.abs(p))).toFixed(4) + ')';
+              var ease = fall * fall * (3 - 2 * fall);
+              var tilt = -2.2 + ease * 8.0;
+              var dy = ease * ease * 46;
+              var dx = ease * 10;
+              var sc = 1.02 + 0.05 * ease;
+              m.art.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) rotate(' + tilt.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
               m.el.style.setProperty('--fall', (fall * 10).toFixed(2));
               m.el.style.setProperty('--tilt', tilt.toFixed(2));
             } else if (!m.el.classList.contains('cut--ch8b')) {

@@ -65,7 +65,7 @@ img{max-width:100%}
   z-index:0;display:block;background:#04050d;
 }
 .mood{position:fixed;inset:0;z-index:20;pointer-events:none;mix-blend-mode:screen}
-.mood i{position:absolute;inset:0;opacity:0;transition:opacity 1.9s ease;will-change:opacity}
+.mood i{position:absolute;inset:0;opacity:0;transition:opacity 1.9s ease}
 .mood i[data-m="night"]{background:radial-gradient(ellipse 90% 70% at 50% 12%, rgba(58,86,190,.12), transparent 66%)}
 .mood i[data-m="ember"]{background:radial-gradient(ellipse 80% 70% at 24% 62%, rgba(226,146,62,.14), transparent 68%), radial-gradient(ellipse 50% 40% at 78% 78%, rgba(255,190,110,.06), transparent 70%)}
 .mood i[data-m="violet"]{background:radial-gradient(ellipse 90% 70% at 50% 46%, rgba(84,66,170,.06), transparent 68%)}
@@ -134,7 +134,7 @@ main,footer{display:block}
 .opening{
   position:relative;z-index:26;
   height:100svh;min-height:560px;
-  display:flex;align-items:center;justify-content:center;
+  display:flex;align-items:flex-start;justify-content:center;
   text-align:center;overflow:visible;
   background:transparent;
 }
@@ -154,7 +154,7 @@ html.ready .hero-art-wrap{animation:heroIris 3.2s cubic-bezier(.22,.62,.18,1) fo
   16%{clip-path:circle(3.4% at 58% 30%);-webkit-clip-path:circle(3.4% at 58% 30%)}
   100%{clip-path:circle(150% at 58% 30%);-webkit-clip-path:circle(150% at 58% 30%)}
 }
-.hero-art{
+.hero-art,.hero-art-fallback{
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:42% 56%;
   transform-origin:52% 56%;
@@ -162,6 +162,12 @@ html.ready .hero-art-wrap{animation:heroIris 3.2s cubic-bezier(.22,.62,.18,1) fo
   filter:saturate(1.03) contrast(1.02) brightness(.96);
   animation:heroCam 18s cubic-bezier(.16,.5,.2,1) both;
   will-change:transform;
+}
+.hero-art-fallback{transition:opacity .4s ease}
+.hero-art-wrap.is-video .hero-art-fallback{opacity:0}
+/* A안(세로 9:16 고독한 기병) — 데스크톱 가로 화면에서는 별하늘·기병이 함께 보이도록 */
+@media (min-width:760px){
+  .hero-art,.hero-art-fallback{object-position:50% 54%}
 }
 @keyframes heroCam{
   0%{transform:scale(1.11) translate3d(-1.2%,.6%,0)}
@@ -206,12 +212,15 @@ html.ready .hero-star{animation:starFlash 3.6s cubic-bezier(.2,.6,.2,1) both}
 .hero-veil{
   position:absolute;inset:0;pointer-events:none;
   background:
-    linear-gradient(180deg, rgba(4,5,13,.78) 0%, rgba(4,5,13,.14) 22%, rgba(4,5,13,0) 46%, rgba(4,5,13,.10) 70%, rgba(4,5,13,.48) 100%),
-    radial-gradient(ellipse at 50% 44%, transparent 44%, rgba(3,4,11,.42) 100%);
+    linear-gradient(180deg, rgba(4,5,13,.46) 0%, rgba(4,5,13,.08) 18%, rgba(4,5,13,0) 40%, rgba(4,5,13,.08) 68%, rgba(4,5,13,.42) 100%),
+    radial-gradient(ellipse at 50% 44%, transparent 46%, rgba(3,4,11,.38) 100%);
 }
 .hero-content{
-  position:relative;z-index:3;width:100%;padding:0 24px 6svh;
+  position:relative;z-index:3;width:100%;padding:22svh 24px 0;
   display:flex;justify-content:center;
+}
+@media (min-width:760px){
+  .hero-content{padding-top:7svh}
 }
 .hero-title{
   margin:0;max-width:11.5em;
@@ -268,10 +277,41 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 .cut .art-hold{position:relative;width:100%;display:block;pointer-events:auto}
 .cut .art{
   display:block;width:100%;height:auto;
-  will-change:transform;
   transform-origin:50% 50%;
   -webkit-backface-visibility:hidden;
   backface-visibility:hidden;
+}
+/* living video — 알파 베이크 WebP 포스터(레이아웃·폴백) + 알파 마스킹 캔버스(영상) */
+.cut .art-fallback{
+  display:block;width:100%;height:auto;
+  transform-origin:50% 50%;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  transition:opacity .4s ease;
+}
+.cut .art-hold.is-video .art-fallback{opacity:0}
+.cut canvas.art{
+  position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;
+  display:block;pointer-events:none;
+}
+/* 실제 <video> 디코딩 소스 — 화면엔 보이지 않지만 display:none 은 피한다(iOS 디코드) */
+.art-src{
+  position:absolute;left:0;top:0;width:2px;height:2px;z-index:0;
+  opacity:.01;pointer-events:none;border:0;overflow:hidden;
+}
+/* 화면 근처에 들어온 컷만 compositor 레이어로 승격 (상시 will-change 최소화 — 무손실) */
+.cut.is-near .art{will-change:transform}
+
+/* 무손실 성능: 화면 밖 컷/오프닝/리빌의 CSS 애니메이션은 멈춰 두고, 진입 즉시 100% 재개 */
+.cut.is-off *,
+.cut.is-off *::before,
+.cut.is-off *::after,
+.opening.is-off *,
+.opening.is-off *::before,
+.opening.is-off *::after,
+.reveal-stage.is-off *,
+.reveal-stage.is-off *::before,
+.reveal-stage.is-off *::after{
+  animation-play-state:paused !important;
 }
 
 /* ---------- living overlays (soft gradients — no masks, no rectangles) ---------- */
@@ -356,7 +396,12 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 /* ---------- CH VI statue: slow collapse tied to scroll (--tilt/--fall) ---------- */
 .cut--ch6 .art{
   transform:translate3d(0, calc(var(--fall, 0) * 1px), 0) rotate(calc(var(--tilt, 0) * 1deg));
-  filter:brightness(calc(1 - var(--fall, 0) * 0.0028)) contrast(1.03);
+  /* --fall 0→10: 밝음 1.06→0.70, 대비 1.02→1.12 (무너져 내리며 어두워진다) */
+  filter:brightness(calc(1.06 - var(--fall, 0) * 0.036)) contrast(calc(1.02 + var(--fall, 0) * 0.010));
+}
+/* 일식 그림자 깊어짐 — 거상이 무너질수록 일식 코로나 빛이 가라앉는다 */
+.cut--ch6 .fx-glow.eclipse-pulse{
+  filter:blur(10px) brightness(calc(1 - var(--fall, 0) * 0.085));
 }
 .cut--ch8a .art{filter:saturate(.94) contrast(1.03) brightness(.96)}
 
@@ -482,6 +527,26 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   display:grid;place-items:center;text-align:center;
   padding:0 22px;
 }
+
+/* ---------- SORROW — '그 슬픔은,' 배경 르네상스 우는 얼굴 (스크롤 연동 줌인) ----------
+   opacity 0 → 0.52 → 0.12 / scale 0.88 → 1.16, transform-origin = 눈·눈물(51% 41%)
+   모든 좌표는 JS(main.js updateSorrow)가 스크롤에 연동해 갱신한다. */
+.sorrow-bg{
+  position:fixed;left:50%;top:50%;
+  width:min(118vw,860px);aspect-ratio:756/1344;
+  transform:translate(-51%,-41%) scale(.88);
+  transform-origin:51% 41%;
+  opacity:0;visibility:hidden;pointer-events:none;z-index:13;
+}
+.sorrow-bg.on{visibility:visible;will-change:transform,opacity}
+.sorrow-bg img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.sorrow-fallback,.sorrow-art{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.sorrow-fallback{transition:opacity .4s ease}
+.sorrow-bg.is-video .sorrow-fallback{opacity:0}
+.sorrow-bg .art-src{width:2px;height:2px}
+
+/* 한 단어라도 『준규세트』가 줄바꿈으로 찢어지지 않게 */
+.nw{white-space:nowrap}
 .silence-line{
   margin:0;
   font-family:var(--serif);font-weight:400;
@@ -769,7 +834,7 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   .js .reveal,.js .silence-line{opacity:1 !important;transform:none !important;filter:none !important;letter-spacing:inherit}
   .hero-art-wrap{clip-path:none !important;-webkit-clip-path:none !important}
   .hero-title span,.reveal-moon,.reveal-figure,.reveal-line,.reveal-scrim{opacity:1 !important;transform:none !important;filter:none !important}
-  .hero-art{animation:none;transform:scale(1.02)}
+  .hero-art,.hero-art-fallback{animation:none;transform:scale(1.02)}
   #cosmos{display:none}
   body{background:radial-gradient(ellipse at 50% 20%, #0b1030 0%, #04050d 70%) no-repeat fixed}
 }

@@ -71,6 +71,10 @@
     add({ k: 'streak', x: W + 30, y: y, vx: rand(-1500, -900), vy: rand(-12, 12), life: rand(0.25, 0.5), len: rand(90, 220), a: rand(0.25, 0.6) });
   }
   function spawnShootingStar() {
+    // 저프레임 환경에서 유성이 우적 쌓이지 않도록 동시 2개로 제한 (60fps 에서는 영향 없음)
+    var alive = 0;
+    for (var si = 0; si < particles.length; si++) if (particles[si].k === 'shoot') alive++;
+    if (alive >= 2) return;
     var x = rand(W * 0.1, W * 0.9), y = rand(0, H * 0.35);
     var ang = rand(0.35, 0.65); // radians downward-left or right
     var dir = Math.random() < 0.5 ? 1 : -1;
@@ -111,8 +115,12 @@
       life: rand(0.9, 1.8), len: rand(36, 120), a: rand(0.22, 0.55) });
   }
   function spawnDebris() {
-    add({ k: 'debris', x: rand(0, W), y: rand(H * 0.1, H * 0.5), vx: rand(-30, 40), vy: rand(20, 70),
-      r: rand(1.2, 3.2), life: rand(2.4, 4.4), rot: rand(0, 6.28), vr: rand(-3, 3), a: rand(0.35, 0.7) });
+    // ch6 거상 무너짐 체감: 재·돌가루가 더 많이, 더 빠르게 떨어져 내린다
+    var n = Math.random() < 0.45 ? 2 : 1;
+    for (var i = 0; i < n; i++) {
+      add({ k: 'debris', x: rand(0, W), y: rand(H * 0.02, H * 0.42), vx: rand(-55, 65), vy: rand(45, 150),
+        r: rand(1.2, 3.4), life: rand(1.8, 3.6), rot: rand(0, 6.28), vr: rand(-4.5, 4.5), a: rand(0.4, 0.78) });
+    }
   }
   function spawnCrow() {
     var dir = Math.random() < 0.5 ? 1 : -1;
@@ -128,7 +136,7 @@
     sleep:     { rate: 4, spawn: spawnMote },
     gallop:    { rate: 4, spawn: function () { spawnPuff(rand(W * 0.1, W * 0.9), H * rand(0.72, 0.95), 1); } },
     freedom:   { rate: isMobile ? 9 : 13, spawn: function () { var r = Math.random(); if (r < 0.14) spawnWindLine(); else spawnPollen(); }, shoot: true },
-    ruins:     { rate: isMobile ? 10 : 15, spawn: function () { var r = Math.random(); if (r < 0.14) spawnWindLine(); else if (r < 0.34) spawnDebris(); else spawnAsh(); }, crow: true },
+    ruins:     { rate: isMobile ? 18 : 26, spawn: function () { var r = Math.random(); if (r < 0.10) spawnWindLine(); else if (r < 0.58) spawnDebris(); else spawnAsh(); }, crow: true },
     wake:      { rate: 5, spawn: spawnMote },
     weathered: { rate: isMobile ? 22 : 32, spawn: function () { var r = Math.random(); if (r < 0.5) spawnSnowStreak(); else spawnAsh(); } },
     set:       { rate: 9, spawn: function () { spawnOrbitGold(); } },
