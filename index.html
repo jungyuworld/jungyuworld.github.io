@@ -48,6 +48,9 @@
 <div class="grain" aria-hidden="true"></div>
 
 <header class="topbar">
+  <a class="info-link" href="https://ilovechiika.github.io/" target="_blank" rel="noopener noreferrer" aria-label="info">
+    <span aria-hidden="true">i</span>
+  </a>
   <button id="bgmToggle" class="bgm-toggle" type="button" aria-pressed="false" aria-label="배경음악 켜기/끄기">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M9 18.5V6.2l10-2.2v12.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -63,7 +66,7 @@
 <section id="opening" class="opening" data-zone="opening">
   <div class="hero-stage" aria-hidden="true">
     <div class="hero-art-wrap">
-      <img class="hero-art-fallback" src="assets/v4/p01_hero.webp" alt="" fetchpriority="high">
+      <img class="hero-art-fallback" src="assets/v4/p01_hero.webp" alt="" fetchpriority="high" draggable="false">
       <canvas class="hero-art hero-live" aria-hidden="true" data-video="assets/v4/video/web_p01_hero.mp4" data-art-h="1344"></canvas>
       <video class="art-src" muted loop playsinline autoplay preload="metadata" poster="assets/v4/p01_hero.webp" src="assets/v4/video/web_p01_hero.mp4" aria-hidden="true" tabindex="-1"></video>
     </div>
@@ -84,7 +87,7 @@
 <section class="chapter" id="ch1" data-zone="riders">
   <figure class="cut cut--wide cut--ch1">
     <div class="art-hold">
-      <img class="art-fallback" src="assets/v4/c01_riders.webp" alt="은하수와 보름달 아래, 언덕 능선을 따라 달리는 고대 유목 기병들의 행렬" loading="lazy">
+      <img class="art-fallback" src="assets/v4/c01_riders.webp" alt="은하수와 보름달 아래, 언덕 능선을 따라 달리는 고대 유목 기병들의 행렬" loading="lazy" draggable="false">
       <canvas class="art art-live" aria-hidden="true" data-video="assets/v4/video/web_c01_riders.mp4" data-art-h="756" data-mask="assets/v4/c01_riders_shape.webp" data-ext="assets/v4/c01_riders_ext.webp"></canvas>
       <video class="art-src" muted loop playsinline autoplay preload="metadata" poster="assets/v4/c01_riders.webp" src="assets/v4/video/web_c01_riders.mp4" aria-hidden="true" tabindex="-1"></video>
     </div>
@@ -100,16 +103,15 @@
 
 <!-- ===================== CH II — 양피지 ===================== -->
 <section class="chapter" id="ch2" data-zone="parchment">
-  <figure class="cut cut--wide cut--ch2 scratch-frame">
-    <div class="art-hold">
-      <img class="art-fallback" src="assets/v4/c02_parchment.webp" alt="촛불 아래 펼쳐진 고대의 양피지 지도와 청동 펜, 별 문장이 새겨진 밀랍 인장" loading="lazy">
-      <canvas class="art art-live" aria-hidden="true" data-video="assets/v4/video/web_c02_parchment.mp4" data-art-h="756" data-mask="assets/v4/c02_parchment_shape.webp" data-ext="assets/v4/c02_parchment_ext.webp"></canvas>
-      <video class="art-src" muted loop playsinline autoplay preload="metadata" poster="assets/v4/c02_parchment.webp" src="assets/v4/video/web_c02_parchment.mp4" aria-hidden="true" tabindex="-1"></video>
-      <canvas class="dust" aria-hidden="true" data-diag="748,556" data-dome="420,1080,712,140" data-fw="36" data-top="260" data-sides="0" data-w="1344" data-h="756"></canvas>
+  <figure class="cut cut--wide cut--ch2 unroll-frame">
+    <div class="art-hold" id="unrollHold" role="button" tabindex="0" aria-label="나무 책상 위에 말려 있는 양피지 두루마리를 밀거나 탭해서 펼쳐 보세요">
+      <img class="art-fallback" src="assets/v4/c02_parchment_rolled.webp" alt="촛불 아래 나무 책상 위, 밀랍 인장 끈이 살짝 풀린 채 단단히 말린 고대 양피지 두루마리" loading="lazy" draggable="false">
+      <canvas class="art art-live" aria-hidden="true" data-unroll="1" data-video="assets/v4/video/web_c02_unroll.mp4" data-art-h="756" data-mask="assets/v4/c02_parchment_shape.webp" data-ext="assets/v4/c02_parchment_ext.webp"></canvas>
+      <video class="art-src" muted playsinline preload="auto" poster="assets/v4/c02_parchment_rolled.webp" src="assets/v4/video/web_c02_unroll.mp4" aria-hidden="true" tabindex="-1"></video>
     </div>
     <div class="fx-glow candle-flicker" aria-hidden="true"></div>
     <div class="fx-glow unroll-sheen" aria-hidden="true"></div>
-    <span class="hint-mark" aria-hidden="true">문지르세요</span>
+    <span class="hint-mark" aria-hidden="true">밀어서 펼치세요</span>
     <figcaption class="narration n-bottom n-ch2">
       <p class="line line--l reveal">그리스인 헤로도토스가 남긴 역사의 편린만이 내 형제들이 말을 타고 용맹히 초원을 누볐음을 알려주고 있습니다.</p>
     </figcaption>
@@ -120,7 +122,7 @@
 <section class="chapter" id="ch3" data-zone="sleep">
   <figure class="cut cut--col cut--ch3">
     <div class="art-hold">
-      <img class="art-fallback" src="assets/v4/c03_dream.webp" alt="새벽 빛이 드는 낡은 방, 침대에 엎드려 잠든 남자의 뒷모습" loading="lazy">
+      <img class="art-fallback" src="assets/v4/c03_dream.webp" alt="새벽 빛이 드는 낡은 방, 침대에 엎드려 잠든 남자의 뒷모습" loading="lazy" draggable="false">
       <canvas class="art art-live" aria-hidden="true" data-video="assets/v4/video/web_c03_dream.mp4" data-art-h="1344"></canvas>
       <video class="art-src" muted loop playsinline autoplay preload="metadata" poster="assets/v4/c03_dream.webp" src="assets/v4/video/web_c03_dream.mp4" aria-hidden="true" tabindex="-1"></video>
     </div>
@@ -136,7 +138,7 @@
 <section class="chapter" id="ch4" data-zone="gallop">
   <figure class="cut cut--wide cut--ch4 gallop-frame" id="gallopFrame">
     <div class="art-hold">
-      <img class="art-fallback" src="assets/v4/c04_gallop.webp" alt="손에 쥔 청동 장식 가죽 고삐, 휘날리는 말갈기, 은하수 아래 함께 달리는 형제들" loading="lazy">
+      <img class="art-fallback" src="assets/v4/c04_gallop.webp" alt="손에 쥔 청동 장식 가죽 고삐, 휘날리는 말갈기, 은하수 아래 함께 달리는 형제들" loading="lazy" draggable="false">
       <canvas class="art art-live" aria-hidden="true" data-hold="1" data-video="assets/v4/video/web_c04_gallop.mp4" data-art-h="756" data-mask="assets/v4/c04_gallop_shape.webp" data-ext="assets/v4/c04_gallop_ext.webp"></canvas>
       <video class="art-src" muted loop playsinline preload="metadata" poster="assets/v4/c04_gallop.webp" src="assets/v4/video/web_c04_gallop.mp4" aria-hidden="true" tabindex="-1"></video>
       <div class="speedlines" aria-hidden="true"></div>
@@ -165,7 +167,7 @@
 <section class="chapter" id="ch5" data-zone="freedom">
   <figure class="cut cut--wide cut--ch5">
     <div class="art-hold">
-      <img class="art-fallback" src="assets/v4/c05_steppe.webp" alt="황금빛 초원을 달리는 야생마 떼와 은하수, 초승달" loading="lazy">
+      <img class="art-fallback" src="assets/v4/c05_steppe.webp" alt="황금빛 초원을 달리는 야생마 떼와 은하수, 초승달" loading="lazy" draggable="false">
       <canvas class="art art-live" aria-hidden="true" data-video="assets/v4/video/web_c05_steppe.mp4" data-art-h="756" data-mask="assets/v4/c05_steppe_shape.webp" data-ext="assets/v4/c05_steppe_ext.webp"></canvas>
       <video class="art-src" muted loop playsinline autoplay preload="metadata" poster="assets/v4/c05_steppe.webp" src="assets/v4/video/web_c05_steppe.mp4" aria-hidden="true" tabindex="-1"></video>
     </div>
@@ -181,7 +183,7 @@
 <section class="chapter" id="ch6" data-zone="ruins">
   <figure class="cut cut--col cut--ch6">
     <div class="art-hold">
-      <img class="art-fallback" src="assets/v4/c06_king.webp" alt="개기일식 아래 반쯤 묻힌 녹슨 청동 거상과 깨진 왕관, 전장의 잔해, 그 발치를 지나는 기병들" loading="lazy">
+      <img class="art-fallback" src="assets/v4/c06_king.webp" alt="개기일식 아래 반쯤 묻힌 녹슨 청동 거상과 깨진 왕관, 전장의 잔해, 그 발치를 지나는 기병들" loading="lazy" draggable="false">
       <canvas class="art art-live" aria-hidden="true" data-video="assets/v4/video/web_c06_king.mp4" data-art-h="1344" data-mask="assets/v4/c06_king_shape.webp" data-ext="assets/v4/c06_king_ext.webp"></canvas>
       <video class="art-src" muted loop playsinline autoplay preload="metadata" poster="assets/v4/c06_king.webp" src="assets/v4/video/web_c06_king.mp4" aria-hidden="true" tabindex="-1"></video>
     </div>
@@ -200,7 +202,7 @@
 <section class="chapter" id="ch7" data-zone="wake">
   <figure class="cut cut--col cut--ch7">
     <div class="art-hold">
-      <img class="art" src="assets/v4/c07_wake.webp" alt="새벽 창가의 빛, 가슴에 손을 얹고 침대에 앉아 있는 남자의 뒷모습" loading="lazy">
+      <img class="art" src="assets/v4/c07_wake.webp" alt="새벽 창가의 빛, 가슴에 손을 얹고 침대에 앉아 있는 남자의 뒷모습" loading="lazy" draggable="false">
     </div>
     <div class="fx-beam window-breath" aria-hidden="true"></div>
     <figcaption class="narration n-bottom n-ch7">
@@ -215,7 +217,7 @@
 <section class="chapter" id="ch8" data-zone="weathered">
   <figure class="cut cut--wide cut--ch8a">
     <div class="art-hold">
-      <img class="art" src="assets/v4/c08a_ashes.webp" alt="재가 되어 가는 차가운 초원 — 재를 날리는 회청색 들판" loading="lazy">
+      <img class="art" src="assets/v4/c08a_ashes.webp" alt="재가 되어 가는 차가운 초원 — 재를 날리는 회청색 들판" loading="lazy" draggable="false">
     </div>
     <div class="fx-mist mist-ash" aria-hidden="true"></div>
     <figcaption class="narration n-bottom n-ch8a">
@@ -226,7 +228,7 @@
   </figure>
   <figure class="cut cut--col cut--ch8b">
     <div class="art-hold">
-      <img class="art-fallback" src="assets/v4/c08b_tears.webp" alt="눈보라 치는 폐허의 초원, 비석과 돌로 새긴 기병상들 사이에 무릎 꿇고 아이처럼 우는 한 사람" loading="lazy">
+      <img class="art-fallback" src="assets/v4/c08b_tears.webp" alt="눈보라 치는 폐허의 초원, 비석과 돌로 새긴 기병상들 사이에 무릎 꿇고 아이처럼 우는 한 사람" loading="lazy" draggable="false">
       <canvas class="art art-live" aria-hidden="true" data-video="assets/v4/video/web_c08b_tears.mp4" data-art-h="1344"></canvas>
       <video class="art-src" muted loop playsinline autoplay preload="metadata" poster="assets/v4/c08b_tears.webp" src="assets/v4/video/web_c08b_tears.mp4" aria-hidden="true" tabindex="-1"></video>
     </div>
@@ -242,7 +244,7 @@
 <section class="chapter" id="ch9" data-zone="set">
   <figure class="cut cut--wide cut--ch9">
     <div class="art-hold" id="setReveal" role="button" tabindex="0" aria-label="빛나는 돌 제단을 톡톡 두드려 보세요">
-      <img class="art-fallback" src="assets/v4/c09_altar.webp" alt="재가 된 초원의 돌 제단 위, 황금빛 빛줄기 아래 놓인 빛나는 포토카드 더미와 작은 책, 청동 명판" loading="lazy">
+      <img class="art-fallback" src="assets/v4/c09_altar.webp" alt="재가 된 초원의 돌 제단 위, 황금빛 빛줄기 아래 놓인 빛나는 포토카드 더미와 작은 책, 청동 명판" loading="lazy" draggable="false">
       <canvas class="art art-live" aria-hidden="true" data-video="assets/v4/video/web_c09_altar.mp4" data-art-h="756" data-mask="assets/v4/c09_altar_shape.webp" data-ext="assets/v4/c09_altar_ext.webp"></canvas>
       <video class="art-src" muted loop playsinline autoplay preload="metadata" poster="assets/v4/c09_altar.webp" src="assets/v4/video/web_c09_altar.mp4" aria-hidden="true" tabindex="-1"></video>
     </div>
@@ -291,7 +293,11 @@
       <span class="gold-link-name nw">『준규세트』</span>
       <span class="gold-link-cta">1,990원 · 보러가기 <b class="arrow" aria-hidden="true">→</b></span>
     </a>
-    <button type="button" class="share-link" id="shareBtn">공유하기</button>
+    <div class="ending-links">
+      <a class="share-link profile-link" href="https://ilovechiika.github.io/" target="_blank" rel="noopener noreferrer">프로필</a>
+      <span class="ending-sep" aria-hidden="true">·</span>
+      <button type="button" class="share-link" id="shareBtn">공유하기</button>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -299,7 +305,7 @@
 
 <!-- ===================== SORROW — '그 슬픔은,' 배경 르네상스 우는 얼굴 (스크롤 줌인) ===================== -->
 <div class="sorrow-bg" id="sorrowBg" aria-hidden="true">
-  <img class="sorrow-fallback" src="assets/v4/sorrow_bg.webp" alt="" loading="lazy">
+  <img class="sorrow-fallback" src="assets/v4/sorrow_bg.webp" alt="" loading="lazy" draggable="false">
   <canvas class="sorrow-art" aria-hidden="true" data-manual="1" data-video="assets/v4/video/web_sorrow.mp4" data-art-h="1344"></canvas>
   <video class="art-src" muted loop playsinline autoplay preload="metadata" poster="assets/v4/sorrow_bg.webp" src="assets/v4/video/web_sorrow.mp4" aria-hidden="true" tabindex="-1"></video>
 </div>

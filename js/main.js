@@ -11,6 +11,17 @@
   function $$(s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
+  /* ================= 0a. iOS 롱프레스 콜아웃·이미지 선택·드래그 차단 ================= */
+  doc.addEventListener('contextmenu', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('.cut, .art-hold, .opening, .sorrow-bg, canvas, video, img')) e.preventDefault();
+  });
+  doc.addEventListener('dragstart', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'IMG' || (t.closest && t.closest('.cut, .art-hold, .opening')))) e.preventDefault();
+  });
+  $$('.cut img, .opening img, .hero-art-fallback, .sorrow-fallback').forEach(function (im) { im.setAttribute('draggable', 'false'); });
+
   /* ================= 0. opening boot (iris of starlight) ================= */
   function boot() { root.classList.add('ready'); }
   var heroImg = $('.hero-art-fallback') || $('.hero-art');
@@ -198,111 +209,87 @@
     });
   }
 
-  /* ================= 8. parchment scratch ================= */
-  $$('.scratch-frame').forEach(function (frame) {
-    var cv = frame.querySelector('.dust');
-    if (!cv) return;
-    var ctx = cv.getContext('2d');
-    var revealed = false, clears = 0;
-    function initDust() {
-      var r = cv.getBoundingClientRect();
-      if (r.width < 10) return;
-      cv.width = Math.round(r.width); cv.height = Math.round(r.height);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 0.68;
-      var g = ctx.createLinearGradient(0, 0, cv.width, cv.height);
-      g.addColorStop(0, '#6e5b43'); g.addColorStop(0.5, '#907a59'); g.addColorStop(1, '#5c4b35');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.globalAlpha = 1;
-      var n = Math.floor(cv.width * cv.height / 700);
-      for (var i = 0; i < n; i++) {
-        var x = Math.random() * cv.width, y = Math.random() * cv.height;
-        var rr = Math.random() * 2.4 + 0.4;
-        ctx.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '28,20,10' : '216,196,152') + ',' + (Math.random() * 0.28 + 0.05).toFixed(3) + ')';
-        ctx.fillRect(x, y, rr, rr);
+  /* ================= 8. parchment unroll (real scroll video, ch2) ================= */
+  var unrollFrame = doc.querySelector('.unroll-frame');
+  if (unrollFrame) {
+    var unrollHold = unrollFrame.querySelector('.art-hold');
+    var unrollCv = unrollFrame.querySelector('canvas.art-live');
+    var unrollVid = unrollFrame.querySelector('video.art-src');
+    var unrollImg = unrollFrame.querySelector('.art-fallback');
+    var unrollHint = unrollFrame.querySelector('.hint-mark');
+    var unrollBusy = false, unrollDown = null;
+
+    var unrollStatic = function () {
+      // prefers-reduced-motion / 영상 불가: 펼쳐진 지도 정지 화면으로 폴백
+      unrollBusy = true;
+      unrollFrame.classList.add('revealed', 'is-unrolled');
+      unrollFrame.classList.remove('is-unrolling');
+      if (unrollHint) unrollHint.classList.add('done');
+      if (unrollHold) unrollHold.classList.remove('is-video');
+      if (unrollImg) unrollImg.src = 'assets/v4/c02_parchment.webp';
+      if (unrollImg) unrollImg.alt = '촛불 아래 펼쳐진 고대의 양피지 지도와 청동 펜, 별 문장이 새겨진 밀랍 인장';
+    };
+    var unrollDone = function () {
+      unrollBusy = false;
+      unrollFrame.classList.remove('is-unrolling');
+      unrollFrame.classList.add('revealed', 'is-unrolled');
+      if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxSparkle();
+    };
+    var unrollStart = function () {
+      if (unrollBusy) return;
+      if (reduced) { unrollStatic(); return; }
+      if (!(window.LiveVideo && unrollCv && window.LiveVideo.state(unrollCv))) { unrollStatic(); return; }
+      var st = window.LiveVideo.state(unrollCv);
+      if (st.ended) return;
+      unrollBusy = true;
+      unrollFrame.classList.add('revealed', 'is-unrolling');
+      if (unrollHint) unrollHint.classList.add('done');
+      if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxWhoosh();
+      if (window.FX && unrollHold) {
+        var r = unrollHold.getBoundingClientRect();
+        var cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.42;
+        window.FX.goldBurst(cx, cy, 20);
+        window.FX.puff(r.left + r.width * 0.28, r.top + r.height * 0.34, 3);
       }
-      var hz = ctx.createRadialGradient(cv.width / 2, cv.height / 2, cv.width * 0.08, cv.width / 2, cv.height / 2, cv.width * 0.76);
-      hz.addColorStop(0, 'rgba(120,100,72,0)'); hz.addColorStop(1, 'rgba(38,28,14,.66)');
-      ctx.fillStyle = hz; ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.globalCompositeOperation = 'destination-out';
-      for (var k = 0; k < 14; k++) {
-        var hx = Math.random() * cv.width, hy = Math.random() * cv.height;
-        var hr = 26 + Math.random() * 70;
-        var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr);
-        hg.addColorStop(0, 'rgba(0,0,0,.16)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 6.283); ctx.fill();
-      }
-      ctx.globalCompositeOperation = 'source-over';
-      // v4: 먼지 레이어도 컷 알파 모양(사선 + 아치 돌출)과 똑같이 잘라 '사각 먼지 판'이 보이지 않게 한다
-      try {
-        var data = ctx.getImageData(0, 0, cv.width, cv.height);
-        var Wc = cv.width, Hc = cv.height;
-        var IW = parseFloat(cv.dataset.w || '1344'), IH = parseFloat(cv.dataset.h || '756');
-        var dg = (cv.dataset.diag || '').split(',').map(Number);
-        var dm = (cv.dataset.dome || '').split(',').map(Number);
-        var fw = parseFloat(cv.dataset.fw || '36');
-        var tp = parseFloat(cv.dataset.top || '0');
-        var sd = parseFloat(cv.dataset.sides || '0');
-        var sst = function (e0, e1, x) { var t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
-        for (var py = 0; py < Hc; py++) {
-          var iy = py / Hc * IH;
-          for (var px = 0; px < Wc; px++) {
-            var ix = px / Wc * IW;
-            var b = dg.length === 2 ? dg[0] + (dg[1] - dg[0]) * (ix / (IW - 1)) : IH;
-            if (dm.length === 4) {
-              var wgt = sst(dm[0], dm[0] + dm[3], ix) * (1 - sst(dm[1] - dm[3], dm[1], ix));
-              b = b + (dm[2] - b) * wgt;
-            }
-            var av = 1 - sst(b - fw, b + fw, iy);
-            // v4.1: 패널(WEBP)과 똑같이 상단·좌우 알파 페더도 적용 — 먼지 판의 사각 윗변/옆변이 보이지 않는다
-            if (tp > 0) av *= sst(0, tp, iy);
-            if (sd > 0) av *= sst(0, sd, ix) * (1 - sst(IW - sd, IW, ix));
-            if (av < 1) {
-              var oi = (py * Wc + px) * 4 + 3;
-              data.data[oi] = Math.round(data.data[oi] * av);
-            }
-          }
-        }
-        ctx.putImageData(data, 0, 0);
-      } catch (e) {}
+      window.LiveVideo.playOnce(unrollCv, unrollDone);
+    };
+
+    // 영상 로드 실패/디코드 불가 → 펼쳐진 지도(정적)로 폴백
+    if (unrollVid) {
+      unrollVid.addEventListener('error', function () { if (!unrollBusy) unrollStatic(); else unrollStatic(); });
     }
-    initDust();
-    window.addEventListener('resize', function () { if (!revealed) initDust(); }, { passive: true });
-    var drawing = false;
-    function erase(x, y) {
-      var r = cv.getBoundingClientRect();
-      var cx = x - r.left, cy = y - r.top;
-      ctx.globalCompositeOperation = 'destination-out';
-      var rad = 52;
-      var g = ctx.createRadialGradient(cx, cy, rad * 0.25, cx, cy, rad);
-      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 6.283); ctx.fill();
-      clears++;
-      if (clears % 14 === 0 && window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxTick();
-      if (!revealed && clears > 24) {
-        revealed = true;
-        frame.classList.add('revealed', 'is-unrolling');
-        var hint = frame.querySelector('.hint-mark');
-        if (hint) hint.classList.add('done');
-        if (window.AudioEngine && window.AudioEngine.unlocked) {
-          window.AudioEngine.sfxSparkle();
-          window.AudioEngine.sfxWhoosh();
+    if (reduced) unrollStatic();
+
+    if (unrollHold) {
+      unrollHold.addEventListener('pointerdown', function (e) {
+        if (e.target.closest && e.target.closest('a,button')) return;
+        if (unrollBusy) return;
+        unrollDown = { x: e.clientX, y: e.clientY, t: performance.now() };
+        try { unrollHold.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      unrollHold.addEventListener('pointermove', function (e) {
+        if (!unrollDown || unrollBusy) return;
+        var dx = e.clientX - unrollDown.x, dy = e.clientY - unrollDown.y;
+        if (dx * dx + dy * dy > 20 * 20) { unrollDown = null; unrollStart(); }
+      });
+      var unrollUp = function (e) {
+        if (!unrollDown) return;
+        var dt = performance.now() - unrollDown.t;
+        var dx = e.clientX - unrollDown.x, dy = e.clientY - unrollDown.y;
+        unrollDown = null;
+        if (!unrollBusy && dt < 520 && (dx * dx + dy * dy) < 16 * 16) unrollStart();
+      };
+      unrollHold.addEventListener('pointerup', unrollUp);
+      unrollHold.addEventListener('pointercancel', function () { unrollDown = null; });
+      unrollHold.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      unrollHold.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          unrollStart();
         }
-        // 말려 있던 양피지가 좌우로 확 펼쳐지는 순간 — living 영상도 처음부터 재생
-        if (window.LiveVideo) window.LiveVideo.play(frame.querySelector('canvas.art-live'), true);
-        setTimeout(function () { frame.classList.remove('is-unrolling'); }, 1150);
-      }
+      });
     }
-    cv.addEventListener('pointerdown', function (e) {
-      drawing = true;
-      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
-      erase(e.clientX, e.clientY);
-    });
-    cv.addEventListener('pointermove', function (e) { if (drawing) erase(e.clientX, e.clientY); });
-    ['pointerup', 'pointercancel'].forEach(function (ev) {
-      cv.addEventListener(ev, function () { drawing = false; });
-    });
-  });
+  }
 
   /* ================= 9. gallop ================= */
   var gallopFrame = doc.getElementById('gallopFrame');

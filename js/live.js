@@ -47,8 +47,23 @@
     var ch = Math.max(64, Math.round(cw * it.IH / it.IW));
     it.cv.width = cw;
     it.cv.height = ch;
+    it.extDrawn = false;
     it.sized = true;
     it.ready = false;
+  }
+
+  // 하단 연장(ext)은 정적 레이어 — 별도 캔버스에 한 번만 그려 video 캔버스 뒤에 둔다.
+  // (매 프레임 destination-over 로 다시 블리팅하던 것을 제거 → 프레임당 합성 3→2회, iOS 60fps)
+  function drawExt(it) {
+    if (!it.extCv || !it.ext || !readyImg(it.ext)) return;
+    var W = it.cv.width, H = it.cv.height;
+    if (!W || !H) return;
+    if (!it.extCtx) { try { it.extCtx = it.extCv.getContext('2d'); } catch (e) { it.extCtx = null; } }
+    if (!it.extCtx) return;
+    if (it.extCv.width !== W || it.extCv.height !== H) { it.extCv.width = W; it.extCv.height = H; }
+    it.extCtx.clearRect(0, 0, W, H);
+    it.extCtx.drawImage(it.ext, 0, 0, W, H);
+    it.extDrawn = true;
   }
 
   function draw(it) {
@@ -56,24 +71,29 @@
     var W = cv.width, H = cv.height, IH = it.IH;
     if (!W || !H || !IH) return false;
     if (v.readyState < 2 || !v.videoWidth) return false;
-    if (!readyImg(it.mask) || !readyImg(it.ext)) return false;
+    if (!readyImg(it.mask)) return false;
     ctx.clearRect(0, 0, W, H);
     var artHpx = Math.round(it.artH * H / IH);
     ctx.drawImage(v, 0, 0, W, artHpx);
-    // 2) 아트 모양 알파(페더링) 마스크
+    // 아트 모양 알파(페더링) 마스크
     ctx.globalCompositeOperation = 'destination-in';
     ctx.drawImage(it.mask, 0, 0, W, H);
-    // 3) 하단 연장(ext) 레이어를 뒤에 — 알파 곡선은 원화 패널과 동일
-    if (it.ext) {
-      ctx.globalCompositeOperation = 'destination-over';
-      ctx.drawImage(it.ext, 0, 0, W, H);
-    }
     ctx.globalCompositeOperation = 'source-over';
+    if (it.extCv && !it.extDrawn) drawExt(it);
     if (!it.ready) {
       it.ready = true;
       it.box.classList.add('is-video');
     }
     return true;
+  }
+
+  function paint(it) {
+    if (!it) return false;
+    if (!it.ctx) { try { it.ctx = it.cv.getContext('2d'); } catch (e) { it.ctx = null; } }
+    if (!it.ctx) return false;
+    if (!it.sized) sizeItem(it);
+    if (draw(it)) { it.lastT = it.v.currentTime; return true; }
+    return false;
   }
 
   function tick() {
@@ -129,29 +149,86 @@
         active: false, ready: false, sized: false,
         IW: 0, IH: 0,
         artH: parseFloat(cv.dataset.artH || '0') || 0,
-        manual: cv.hasAttribute('data-manual'),   // main.js 가 제어 (sorrow)
+        // data-manual: main.js 가 제어 (sorrow) / data-unroll: ch2 두루마리 — 0프레임 정지 대기 후 1회 재생
+        manual: cv.hasAttribute('data-manual') || cv.hasAttribute('data-unroll'),
         hold: cv.hasAttribute('data-hold'),       // 누르고 있는 동안만 재생 (ch4 고삐) — IO 자동재생 예외
+        unroll: cv.hasAttribute('data-unroll'),
+        started: false, ended: false, visible: false, onEnd: null,
         mask: maskSrc ? loadImg(maskSrc) : img,   // 마스크 없으면 포스터 알파 그대로
-        ext: extSrc ? loadImg(extSrc) : null,     // ext 레이어 (하단 연장)
+        ext: extSrc ? loadImg(extSrc) : null,     // ext 레이어 (하단 연장, 정적 배경 캔버스)
+        extCv: null, extCtx: null, extDrawn: false,
         lastT: -1
       };
       cv.__live = it;
       items.push(it);
+      if (extSrc) {
+        it.extCv = doc.createElement('canvas');
+        it.extCv.className = 'art-ext-layer';
+        it.extCv.setAttribute('aria-hidden', 'true');
+        box.insertBefore(it.extCv, cv);
+        if (it.ext && it.ext.addEventListener) {
+          it.ext.addEventListener('load', function () {
+            it.extDrawn = false;
+            if (it.active || it.visible) { try { draw(it); } catch (e) {} }
+          });
+        }
+      }
       function onImg() {
         it.IW = img.naturalWidth || 0;
         it.IH = img.naturalHeight || 0;
         if (!it.artH) it.artH = it.IH;
         if (it.active) it.sized = false;
+        if (it.unroll && it.visible && !it.started) paint(it);
       }
       if (img.complete && img.naturalWidth) onImg();
       else img.addEventListener('load', onImg);
+
+      if (it.unroll) {
+        // 첫 프레임(말린 두루마리)을 캔버스에 그려 포스터와 동일하게 대기 — 로딩 중 깜빡임 0
+        var seed = function () {
+          if (it.started || it.ended) return;
+          try { if (it.v.readyState >= 2 && it.v.currentTime > 0.05) it.v.currentTime = 0; } catch (e) {}
+          paint(it);
+        };
+        it.v.addEventListener('loadeddata', seed);
+        it.v.addEventListener('canplay', seed);
+        if (it.v.readyState >= 2) seed();
+        if (it.mask && it.mask.addEventListener) it.mask.addEventListener('load', seed);
+        if (it.ext && it.ext.addEventListener) it.ext.addEventListener('load', seed);
+        it.v.addEventListener('ended', function () {
+          if (it.ended) return;
+          it.ended = true; it.started = true;
+          stop(it);
+          if (!it.ctx) { try { it.ctx = it.cv.getContext('2d'); } catch (e) { it.ctx = null; } }
+          draw(it);                       // 마지막(펼쳐진) 프레임 고정
+          it.lastT = it.v.currentTime;
+          try {
+            var fr = cv.closest ? cv.closest('.unroll-frame') : null;
+            if (fr) fr.classList.add('is-unrolled');
+          } catch (e) {}
+          if (it.onEnd) { var cb = it.onEnd; it.onEnd = null; try { cb(); } catch (e) {} }
+        });
+        try { it.v.pause(); it.v.currentTime = 0; } catch (e) {}
+      }
     });
 
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           var it = en.target.__live;
-          if (!it || it.manual) return;
+          if (!it) return;
+          if (it.unroll) {
+            // ch2 두루마리: 자동재생 안 함 — 화면에 들어오면 0프레임(말린 상태)만 그리고 대기
+            it.visible = en.isIntersecting;
+            if (en.isIntersecting) {
+              if (!it.started) paint(it);
+              else if (!it.ended && !it.active) start(it);
+            } else if (it.active) {
+              stop(it);
+            }
+            return;
+          }
+          if (it.manual) return;
           if (it.hold) {
             // hold 컷: 화면 밖으로 나가면 반드시 정지 (평소엔 첫 프레임 대기)
             if (!en.isIntersecting) stop(it);
@@ -160,7 +237,7 @@
           if (en.isIntersecting) start(it); else stop(it);
         });
       }, { rootMargin: '10% 0px 10% 0px', threshold: 0 });
-      items.forEach(function (it) { if (!it.manual) io.observe(it.cv); });
+      items.forEach(function (it) { if (!it.manual || it.unroll) io.observe(it.cv); });
     } else {
       items.forEach(function (it) { if (!it.manual && !it.hold) start(it); });
     }
@@ -173,7 +250,10 @@
     window.addEventListener('resize', function () {
       clearTimeout(rTimer);
       rTimer = setTimeout(function () {
-        items.forEach(function (it) { if (it.active) it.sized = false; });
+        items.forEach(function (it) {
+          if (it.active) { it.sized = false; return; }
+          if (it.unroll && it.visible) { it.sized = false; paint(it); }
+        });
       }, 180);
     }, { passive: true });
   }
@@ -191,6 +271,22 @@
     pause: function (el) {
       var it = el && el.__live;
       if (it) stop(it);
+    },
+    // ch2 두루마리: 처음(0)부터 끝까지 1회 재생 → 끝 프레임에서 pause 고정
+    playOnce: function (el, onEnd) {
+      var it = el && el.__live;
+      if (!it) return false;
+      if (it.ended) { if (onEnd) onEnd(); return true; }
+      it.onEnd = typeof onEnd === 'function' ? onEnd : null;
+      it.started = true;
+      it.ended = false;
+      start(it, true);
+      return true;
+    },
+    state: function (el) {
+      var it = el && el.__live;
+      if (!it) return null;
+      return { started: it.started, ended: it.ended, active: it.active, t: it.v.currentTime, ready: it.ready };
     }
   };
 

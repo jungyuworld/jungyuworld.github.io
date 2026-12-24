@@ -44,6 +44,14 @@
 }
 
 *,*::before,*::after{box-sizing:border-box}
+/* iOS 롱프레스 이미지 선택·콜아웃·드래그 차단 (c04 고삐 홀드 / c02 지도 스와이프 등) */
+html,body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.cut,.cut *,.opening,.opening *,.sorrow-bg,.sorrow-bg *{
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;user-select:none;
+  -webkit-user-drag:none;
+}
+.cut img,.cut canvas,.cut video,.cut .art-src,.hero-art-fallback,.sorrow-fallback{pointer-events:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
 html{background:var(--ink);scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{
   margin:0;
@@ -98,9 +106,28 @@ img{max-width:100%}
 
 /* ---------- top bar — tiny BGM icon (spins while playing) ---------- */
 .topbar{
-  position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;left:auto;
-  z-index:50;display:flex;justify-content:flex-end;pointer-events:none;
+  position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;left:12px;
+  z-index:50;display:flex;justify-content:space-between;align-items:center;pointer-events:none;
 }
+/* 왼쪽 위 작은 i(info) 버튼 — ♪ 버튼과 완전 대칭(같은 원형 크기·얇은 금빛 테두리·반투명 어두운 배경) */
+.info-link{
+  pointer-events:auto;
+  width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;
+  border:1px solid rgba(216,179,108,.42);
+  background:rgba(6,8,20,.42);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:rgba(246,226,174,.85);cursor:pointer;
+  transition:border-color .4s, box-shadow .4s, background .4s, color .4s;
+  -webkit-tap-highlight-color:transparent;
+  text-decoration:none;
+  font-family:var(--display);font-size:17px;font-weight:600;line-height:1;
+  padding:0 0 1px 0;
+}
+.info-link span{display:block;transform:translateY(-.5px)}
+.info-link:hover{border-color:rgba(246,226,174,.8);color:#ffeec2}
+.info-link:focus-visible{outline:1px solid rgba(246,226,174,.8);outline-offset:2px}
+.info-link:active{background:rgba(46,32,10,.5);box-shadow:0 0 22px -4px rgba(246,206,120,.7)}
 .bgm-toggle{
   pointer-events:auto;
   width:36px;height:36px;border-radius:50%;
@@ -259,12 +286,12 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 #ch1{z-index:25;margin-top:-8svh}
 #ch2{z-index:24;margin-top:calc(var(--h-ch1) * -0.13)}
 #ch3{z-index:23;margin-top:calc(var(--h-ch2) * -0.12)}
-#ch4{z-index:22;margin-top:calc(var(--h-ch3) * -0.144)}
+#ch4{z-index:22;margin-top:calc(var(--h-ch3) * -0.04)}
 #ch5{z-index:21;margin-top:calc(var(--h-ch4) * -0.114)}
 #ch6{z-index:20;margin-top:calc(var(--h-ch5) * -0.167)}
-#ch7{z-index:19;margin-top:calc(var(--h-ch6) * -0.156)}
-#ch8{z-index:18;margin-top:calc(var(--h-ch7) * -0.144)}
-#ch9{z-index:17;margin-top:calc(var(--h-ch8b) * -0.144)}
+#ch7{z-index:19;margin-top:calc(var(--h-ch6) * -0.06)}
+#ch8{z-index:18;margin-top:calc(var(--h-ch7) * -0.04)}
+#ch9{z-index:17;margin-top:calc(var(--h-ch8b) * -0.05)}
 #finale{z-index:18;margin-top:calc(var(--h-ch9) * -0.28)}
 
 .cut{position:relative;margin:0;display:block;overflow:visible}
@@ -274,26 +301,12 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 .cut--ch6{width:var(--w-ch6)}
 .cut--ch7{width:var(--w-ch7)}
 .cut--ch8b{width:var(--w-ch8b);margin-top:calc(var(--h-ch8a) * -0.246)}
-.cut .art-hold{position:relative;width:100%;display:block;pointer-events:auto}
+.cut .art-hold{position:relative;width:100%;display:block;pointer-events:auto;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.gallop-frame .art-hold{touch-action:pan-y}
 /* 최상단 이중 페더 — 알파 페더 위에 #04050d → transparent 그라데이션 한 겹 더 (iOS Safari 안전망)
    live <video>/<canvas> 위에 놓이므로 캔버스 마스킹이 약해도 가로 경계선이 절대 보이지 않는다. */
-.cut .art-hold::after{
-  content:"";position:absolute;left:0;right:0;top:0;z-index:3;pointer-events:none;
-  height:var(--top-fade, 22%);
-  background:linear-gradient(180deg,
-    #04050d 0%, rgba(4,5,13,.94) 10%, rgba(4,5,13,.68) 26%, rgba(4,5,13,.38) 48%,
-    rgba(4,5,13,.14) 74%, rgba(4,5,13,0) 100%);
-}
-.cut--ch1 .art-hold::after{--top-fade:30%}
-.cut--ch2 .art-hold::after{--top-fade:25%}
-.cut--ch3 .art-hold::after{--top-fade:20%}
-.cut--ch4 .art-hold::after{--top-fade:26%}
-.cut--ch5 .art-hold::after{--top-fade:24%}
-.cut--ch6 .art-hold::after{--top-fade:22%}
-.cut--ch7 .art-hold::after{--top-fade:18%}
-.cut--ch8a .art-hold::after{--top-fade:22%}
-.cut--ch8b .art-hold::after{--top-fade:26%}
-.cut--ch9 .art-hold::after{--top-fade:22%}
+/* v4.3: 상단 ::after 그라데이션 제거 — 알파 페더(8~10%)만으로 투명하게 페이드.
+   (::after 는 위 컷의 반투명 하단을 뚫고 보여 일자선을 만들었고, 원화 상단을 검게 덮었다) */
 .cut .art{
   display:block;width:100%;height:auto;
   transform-origin:50% 50%;
@@ -309,6 +322,11 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 }
 .cut .art-hold.is-video .art-fallback{opacity:0}
 .cut canvas.art{
+  position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;
+  display:block;pointer-events:none;
+}
+/* 정적 ext 레이어(하단 연장) — video 캔버스 아래 z1, 한 번만 그린다 */
+.cut canvas.art-ext-layer{
   position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;
   display:block;pointer-events:none;
 }
@@ -363,10 +381,11 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 .grass-wind{
   top:46%;height:14%;left:0;right:0;
   background:linear-gradient(96deg, transparent 0%, rgba(255,220,150,.16) 35%, rgba(255,235,190,.10) 55%, transparent 100%);
-  background-size:220% 100%;filter:blur(7px);mix-blend-mode:screen;
+  background-size:220% 100%;background-position:50% 0;filter:blur(7px);mix-blend-mode:screen;
+  will-change:transform;
   animation:grassSlide 11s linear infinite;
 }
-@keyframes grassSlide{from{background-position:130% 0}to{background-position:-130% 0}}
+@keyframes grassSlide{from{transform:translate3d(32%,0,0)}to{transform:translate3d(-32%,0,0)}}
 .eclipse-pulse{
   left:24%;top:4%;width:52%;aspect-ratio:1;
   background:radial-gradient(circle, rgba(226,228,255,.30) 0%, rgba(190,200,255,.10) 34%, transparent 62%);
@@ -381,12 +400,13 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 .fx-wind{
   left:0;right:0;top:30%;height:40%;mix-blend-mode:screen;opacity:.5;
   background:linear-gradient(92deg, transparent 0%, rgba(220,230,255,.13) 30%, transparent 60%, rgba(255,240,210,.10) 80%, transparent 100%);
-  background-size:230% 100%;filter:blur(2px);
+  background-size:230% 100%;background-position:50% 0;filter:blur(2px);
+  will-change:transform;
   animation:windSlide 7.5s linear infinite;
 }
 .wind-1{top:26%;height:36%;animation-duration:9s}
 .wind-2{top:18%;height:34%;opacity:.42;animation-duration:4.2s}
-@keyframes windSlide{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes windSlide{from{transform:translate3d(34%,0,0)}to{transform:translate3d(-34%,0,0)}}
 
 /* ---------- CH IV gallop speed lines (baked alpha webp) ---------- */
 .speedlines{
@@ -395,13 +415,15 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   background:url("../assets/v4/speedlines.webp") center/100% 100% no-repeat;
   background-size:130% 110%;
   mix-blend-mode:screen;
+  will-change:transform;
   animation:speedSlide 0.42s linear infinite paused;
 }
 .gallop-frame.is-galloping .speedlines{
   opacity:calc(.30 + var(--energy,0) * .70);
   animation-play-state:running;
 }
-@keyframes speedSlide{from{background-position:120% 0}to{background-position:-20% 0}}
+/* background-position 애니메이션은 매 프레임 리페인트 → 합성 전용 transform 이동으로 교체 (iOS 60fps) */
+@keyframes speedSlide{from{transform:translate3d(13%,0,0)}to{transform:translate3d(-13%,0,0)}}
 .gallop-frame.is-galloping{animation:gallopShake .2s linear infinite}
 @keyframes gallopShake{
   0%{transform:translate3d(0,0,0)}
@@ -433,32 +455,20 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   72%{transform:translate3d(.15%,-.2%,0) rotate(.08deg)}
 }
 
-/* ---------- CH II unroll: 문지르면 말린 양피지가 좌우로 확 펼쳐진다 ---------- */
-@keyframes parchmentUnroll{
-  0%{clip-path:inset(0 38% 0 38%);-webkit-clip-path:inset(0 38% 0 38%);transform:scale(.97);opacity:.85}
-  58%{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0);transform:scale(1.012);opacity:1}
-  100%{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0);transform:scale(1);opacity:1}
-}
-.scratch-frame.is-unrolling .art-hold{
-  animation:parchmentUnroll 1.05s cubic-bezier(.2,.7,.2,1) both;
-  transform-origin:50% 46%;
-}
+/* ---------- CH II unroll: 밀면 진짜 두루마리 펼침 영상(web_c02_unroll.mp4)이 0→끝 1회 재생 ---------- */
+/* (가짜 clip-path 펼침·먼지 스크래치 레이어 제거 — v4.3) */
+.unroll-frame .art-hold{cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.unroll-frame .art-fallback,.unroll-frame canvas.art{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.unroll-frame .art-hold:active{cursor:grabbing}
+.unroll-frame .art-hold:focus-visible{outline:1px solid rgba(246,226,174,.55);outline-offset:3px;border-radius:4px}
 .unroll-sheen{
   left:0;right:0;top:0;height:72%;opacity:0;pointer-events:none;
-  background:radial-gradient(ellipse 58% 48% at 50% 46%, rgba(255,232,170,.55) 0%, rgba(255,208,124,.20) 42%, transparent 72%);
+  background:radial-gradient(ellipse 58% 48% at 50% 46%, rgba(255,232,170,.50) 0%, rgba(255,208,124,.18) 42%, transparent 72%);
   filter:blur(6px);mix-blend-mode:screen;
 }
-.scratch-frame.is-unrolling .unroll-sheen{animation:unrollSheen 1.15s ease-out both}
-@keyframes unrollSheen{0%{opacity:0}22%{opacity:.9}100%{opacity:0}}
-
-/* ---------- CH II scratch dust (alpha-edged in JS, no clip) ---------- */
-.scratch-frame .dust{
-  position:absolute;left:0;top:0;width:100%;height:64.07%;z-index:2;
-  cursor:crosshair;touch-action:pan-y;
-  opacity:.96;transition:opacity 1.4s ease;
-  -webkit-tap-highlight-color:transparent;
-}
-.scratch-frame.revealed .dust{opacity:.14;pointer-events:none}
+.unroll-frame.is-unrolling .unroll-sheen{animation:unrollSheen 3.6s ease-out both}
+@keyframes unrollSheen{0%{opacity:0}8%{opacity:.55}30%{opacity:.85}60%{opacity:.35}100%{opacity:0}}
+.unroll-frame.is-unrolled .unroll-sheen{animation:none;opacity:0}
 
 /* ---------- decorations ---------- */
 .constellation{position:absolute;z-index:4;pointer-events:none;width:min(66vw,420px);opacity:.5;filter:drop-shadow(0 0 6px rgba(246,226,174,.32))}
@@ -517,24 +527,28 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 }
 .js .reveal.in{opacity:1;transform:none;filter:blur(0)}
 
-/* minimal interaction marks — 2~3 characters, no capsule */
+/* minimal interaction marks — 2~3 characters, no capsule (v4.3: 밝기·그림자·z-index 상향으로 또렷하게) */
 .hint-mark{
-  position:absolute;z-index:6;right:var(--pad);
-  font-family:var(--display);font-size:11px;letter-spacing:.62em;padding-left:.62em;
-  color:rgba(246,226,174,.76);
-  text-shadow:0 0 14px rgba(0,0,0,.95), 0 1px 6px rgba(0,0,0,.9);
+  position:absolute;z-index:7;right:var(--pad);
+  font-family:var(--display);font-weight:600;font-size:clamp(11.5px,3vw,13px);letter-spacing:.5em;padding-left:.5em;
+  color:#fdf0cb;
+  text-shadow:0 0 3px rgba(0,0,0,1), 0 1px 8px rgba(0,0,0,.98), 0 0 18px rgba(0,0,0,.94), 0 0 32px rgba(0,0,0,.8);
   pointer-events:none;
   transition:opacity .9s ease;
   animation:hintBreath 3.4s ease-in-out infinite;
 }
+.hint-mark::before{
+  content:"";position:absolute;left:-34px;right:-26px;top:-20px;bottom:-18px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 56% 52% at 50% 50%, rgba(4,5,13,.66) 0%, rgba(4,5,13,.32) 46%, rgba(4,5,13,0) 78%);
+}
 .hint-mark::after{
   content:"";display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;
-  background:rgba(246,226,174,.85);box-shadow:0 0 10px rgba(246,226,174,.9);vertical-align:middle;
+  background:#ffeec2;box-shadow:0 0 10px rgba(255,232,170,1), 0 0 4px rgba(0,0,0,.9);vertical-align:middle;
 }
 .hint-mark.done{opacity:0;animation:none;transition:opacity .8s ease}
-@keyframes hintBreath{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes hintBreath{0%,100%{opacity:.74}50%{opacity:1}}
 .cut--ch2 .hint-mark{top:26%}
-.cut--ch4 .hint-mark{top:44%}
+.cut--ch4 .hint-mark{top:40%}
 
 /* flash overlay (created by JS) */
 .flashfx{position:fixed;inset:0;z-index:45;background:#ffe9b8;opacity:0;pointer-events:none}
@@ -792,6 +806,11 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   -webkit-tap-highlight-color:transparent;
 }
 .share-link:hover{color:#ffeabd;border-color:rgba(246,226,174,.7)}
+/* 엔딩 하단 한 줄 — 프로필 · 공유하기 (프로필 왼쪽 / 공유하기 오른쪽, 모바일도 한 줄) */
+.ending-links{display:flex;align-items:baseline;justify-content:center;flex-wrap:nowrap;gap:0}
+.ending-links .share-link{margin-top:2px}
+a.share-link{text-decoration:none;display:inline-block;line-height:1.5}
+.ending-sep{color:rgba(216,179,108,.55);font-size:12px;line-height:1;padding:0 6px 0 0;transform:translateY(-1px);pointer-events:none}
 
 /* toast */
 .toast{
