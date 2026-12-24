@@ -806,11 +806,11 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   -webkit-tap-highlight-color:transparent;
 }
 .share-link:hover{color:#ffeabd;border-color:rgba(246,226,174,.7)}
-/* 엔딩 하단 한 줄 — 프로필 · 공유하기 (프로필 왼쪽 / 공유하기 오른쪽, 모바일도 한 줄) */
-.ending-links{display:flex;align-items:baseline;justify-content:center;flex-wrap:nowrap;gap:0}
-.ending-links .share-link{margin-top:2px}
+/* 엔딩 하단 한 줄 — 개인프로필 · 공유하기 (개인프로필 왼쪽 / 공유하기 오른쪽, 모바일도 한 줄, 넉넉한 간격) */
+.ending-links{display:flex;align-items:baseline;justify-content:center;flex-wrap:nowrap;gap:32px}
+.ending-links .share-link{margin-top:2px;white-space:nowrap}
 a.share-link{text-decoration:none;display:inline-block;line-height:1.5}
-.ending-sep{color:rgba(216,179,108,.55);font-size:12px;line-height:1;padding:0 6px 0 0;transform:translateY(-1px);pointer-events:none}
+.ending-sep{color:rgba(216,179,108,.55);font-size:12px;line-height:1;padding:0;transform:translateY(-1px);pointer-events:none}
 
 /* toast */
 .toast{
