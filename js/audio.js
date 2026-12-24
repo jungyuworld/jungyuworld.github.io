@@ -192,7 +192,11 @@
       var self = this;
       clearTimeout(this._blockTimer);
       this._blockTimer = setTimeout(function () {
-        if (self.ytState !== 'playing' && !self.ytFailed && !self.ambientOn) self._setState('blocked');
+        if (self.ytState !== 'playing' && !self.ytFailed && !self.ambientOn) {
+          // 유튜브 임베드가 재생을 거부(차단/403 등)하면 오리지널 앰비언트 폴백으로 자동 전환
+          self.ytFailed = true;
+          if (self.desired) self._useFallback(); else self._setState('blocked');
+        }
       }, 2400);
     },
 
