@@ -93,8 +93,13 @@
     if (any) rafId = requestAnimationFrame(tick);
   }
 
-  function start(it) {
-    if (it.active || reduced) return;
+  function start(it, restart) {
+    if (!it || reduced) return;
+    if (restart) {
+      try { it.v.currentTime = 0; } catch (e) {}
+      it.lastT = -1; it.ready = false;
+    }
+    if (it.active) return;
     it.active = true;
     try {
       var p = it.v.play();
@@ -124,7 +129,8 @@
         active: false, ready: false, sized: false,
         IW: 0, IH: 0,
         artH: parseFloat(cv.dataset.artH || '0') || 0,
-        manual: cv.hasAttribute('data-manual'),
+        manual: cv.hasAttribute('data-manual'),   // main.js 가 제어 (sorrow)
+        hold: cv.hasAttribute('data-hold'),       // 누르고 있는 동안만 재생 (ch4 고삐) — IO 자동재생 예외
         mask: maskSrc ? loadImg(maskSrc) : img,   // 마스크 없으면 포스터 알파 그대로
         ext: extSrc ? loadImg(extSrc) : null,     // ext 레이어 (하단 연장)
         lastT: -1
@@ -146,13 +152,22 @@
         entries.forEach(function (en) {
           var it = en.target.__live;
           if (!it || it.manual) return;
+          if (it.hold) {
+            // hold 컷: 화면 밖으로 나가면 반드시 정지 (평소엔 첫 프레임 대기)
+            if (!en.isIntersecting) stop(it);
+            return;
+          }
           if (en.isIntersecting) start(it); else stop(it);
         });
       }, { rootMargin: '10% 0px 10% 0px', threshold: 0 });
       items.forEach(function (it) { if (!it.manual) io.observe(it.cv); });
     } else {
-      items.forEach(function (it) { if (!it.manual) start(it); });
+      items.forEach(function (it) { if (!it.manual && !it.hold) start(it); });
     }
+    // hold 컷은 로드 직후 정지 상태 보장 (autoplay 속성 없음 + pause)
+    items.forEach(function (it) {
+      if (it.hold) { try { it.v.pause(); it.v.currentTime = 0; } catch (e) {} }
+    });
 
     var rTimer = 0;
     window.addEventListener('resize', function () {
@@ -168,6 +183,14 @@
       var it = el && el.__live;
       if (!it) return;
       if (on) start(it); else stop(it);
+    },
+    play: function (el, restart) {
+      var it = el && el.__live;
+      if (it) start(it, !!restart);
+    },
+    pause: function (el) {
+      var it = el && el.__live;
+      if (it) stop(it);
     }
   };
 

@@ -210,9 +210,9 @@ html.ready .hero-star{animation:starFlash 3.6s cubic-bezier(.2,.6,.2,1) both}
 @keyframes mistA{from{transform:translate3d(-5%,0,0)}to{transform:translate3d(6%,-2%,0)}}
 @keyframes mistB{from{transform:translate3d(5%,1%,0)}to{transform:translate3d(-6%,-1%,0)}}
 .hero-veil{
-  position:absolute;inset:0;pointer-events:none;
+  position:absolute;inset:0 0 -6% 0;pointer-events:none;
   background:
-    linear-gradient(180deg, rgba(4,5,13,.46) 0%, rgba(4,5,13,.08) 18%, rgba(4,5,13,0) 40%, rgba(4,5,13,.08) 68%, rgba(4,5,13,.42) 100%),
+    linear-gradient(180deg, rgba(4,5,13,.46) 0%, rgba(4,5,13,.08) 18%, rgba(4,5,13,0) 40%, rgba(4,5,13,.05) 58%, rgba(4,5,13,.30) 76%, rgba(4,5,13,.72) 90%, rgba(4,5,13,.94) 97%, #04050d 100%),
     radial-gradient(ellipse at 50% 44%, transparent 46%, rgba(3,4,11,.38) 100%);
 }
 .hero-content{
@@ -275,6 +275,25 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 .cut--ch7{width:var(--w-ch7)}
 .cut--ch8b{width:var(--w-ch8b);margin-top:calc(var(--h-ch8a) * -0.246)}
 .cut .art-hold{position:relative;width:100%;display:block;pointer-events:auto}
+/* 최상단 이중 페더 — 알파 페더 위에 #04050d → transparent 그라데이션 한 겹 더 (iOS Safari 안전망)
+   live <video>/<canvas> 위에 놓이므로 캔버스 마스킹이 약해도 가로 경계선이 절대 보이지 않는다. */
+.cut .art-hold::after{
+  content:"";position:absolute;left:0;right:0;top:0;z-index:3;pointer-events:none;
+  height:var(--top-fade, 22%);
+  background:linear-gradient(180deg,
+    #04050d 0%, rgba(4,5,13,.94) 10%, rgba(4,5,13,.68) 26%, rgba(4,5,13,.38) 48%,
+    rgba(4,5,13,.14) 74%, rgba(4,5,13,0) 100%);
+}
+.cut--ch1 .art-hold::after{--top-fade:30%}
+.cut--ch2 .art-hold::after{--top-fade:25%}
+.cut--ch3 .art-hold::after{--top-fade:20%}
+.cut--ch4 .art-hold::after{--top-fade:26%}
+.cut--ch5 .art-hold::after{--top-fade:24%}
+.cut--ch6 .art-hold::after{--top-fade:22%}
+.cut--ch7 .art-hold::after{--top-fade:18%}
+.cut--ch8a .art-hold::after{--top-fade:22%}
+.cut--ch8b .art-hold::after{--top-fade:26%}
+.cut--ch9 .art-hold::after{--top-fade:22%}
 .cut .art{
   display:block;width:100%;height:auto;
   transform-origin:50% 50%;
@@ -413,6 +432,24 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   47%{transform:translate3d(-.22%,.14%,0) rotate(-.1deg)}
   72%{transform:translate3d(.15%,-.2%,0) rotate(.08deg)}
 }
+
+/* ---------- CH II unroll: 문지르면 말린 양피지가 좌우로 확 펼쳐진다 ---------- */
+@keyframes parchmentUnroll{
+  0%{clip-path:inset(0 38% 0 38%);-webkit-clip-path:inset(0 38% 0 38%);transform:scale(.97);opacity:.85}
+  58%{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0);transform:scale(1.012);opacity:1}
+  100%{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0);transform:scale(1);opacity:1}
+}
+.scratch-frame.is-unrolling .art-hold{
+  animation:parchmentUnroll 1.05s cubic-bezier(.2,.7,.2,1) both;
+  transform-origin:50% 46%;
+}
+.unroll-sheen{
+  left:0;right:0;top:0;height:72%;opacity:0;pointer-events:none;
+  background:radial-gradient(ellipse 58% 48% at 50% 46%, rgba(255,232,170,.55) 0%, rgba(255,208,124,.20) 42%, transparent 72%);
+  filter:blur(6px);mix-blend-mode:screen;
+}
+.scratch-frame.is-unrolling .unroll-sheen{animation:unrollSheen 1.15s ease-out both}
+@keyframes unrollSheen{0%{opacity:0}22%{opacity:.9}100%{opacity:0}}
 
 /* ---------- CH II scratch dust (alpha-edged in JS, no clip) ---------- */
 .scratch-frame .dust{

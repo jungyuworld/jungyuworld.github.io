@@ -281,10 +281,16 @@
       if (clears % 14 === 0 && window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxTick();
       if (!revealed && clears > 24) {
         revealed = true;
-        frame.classList.add('revealed');
+        frame.classList.add('revealed', 'is-unrolling');
         var hint = frame.querySelector('.hint-mark');
         if (hint) hint.classList.add('done');
-        if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxSparkle();
+        if (window.AudioEngine && window.AudioEngine.unlocked) {
+          window.AudioEngine.sfxSparkle();
+          window.AudioEngine.sfxWhoosh();
+        }
+        // 말려 있던 양피지가 좌우로 확 펼쳐지는 순간 — living 영상도 처음부터 재생
+        if (window.LiveVideo) window.LiveVideo.play(frame.querySelector('canvas.art-live'), true);
+        setTimeout(function () { frame.classList.remove('is-unrolling'); }, 1150);
       }
     }
     cv.addEventListener('pointerdown', function (e) {
@@ -300,6 +306,7 @@
 
   /* ================= 9. gallop ================= */
   var gallopFrame = doc.getElementById('gallopFrame');
+  var gallopCv = gallopFrame ? gallopFrame.querySelector('canvas.art-live') : null;
   var gState = { energy: 0, dragging: false, lastX: 0, lastT: 0, lastHoof: 0, hint: null };
   function setGallopEnergy(v) {
     gState.energy = clamp(v, 0, 1);
@@ -315,6 +322,9 @@
       gState.lastX = e.clientX; gState.lastT = performance.now();
       setGallopEnergy(Math.max(gState.energy, 0.45));
       try { gHold.setPointerCapture(e.pointerId); } catch (err) {}
+      // 누르고 있는 동안만 말이 질주한다 — living 영상 즉시 재생 + 힌트 소멸
+      if (window.LiveVideo) window.LiveVideo.play(gallopCv);
+      if (gState.hint && !gState.hint.classList.contains('done')) gState.hint.classList.add('done');
       if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxWhoosh();
     });
     gHold.addEventListener('pointermove', function (e) {
@@ -328,7 +338,11 @@
       if (gState.energy > 0.35 && gState.hint && !gState.hint.classList.contains('done')) gState.hint.classList.add('done');
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
-      gHold.addEventListener(ev, function () { gState.dragging = false; });
+      gHold.addEventListener(ev, function () {
+        gState.dragging = false;
+        // 손을 떼면 질주 영상 정지 (속도선·발굽·먼지는 기존 에너지 감쇠로 자연스럽게 사그라든다)
+        if (window.LiveVideo) window.LiveVideo.pause(gallopCv);
+      });
     });
   }
 
