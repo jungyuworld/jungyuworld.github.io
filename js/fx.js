@@ -28,6 +28,7 @@
   var MAX = isMobile ? 130 : 230;
   var particles = [];
   var zone = 'opening';
+  var zoneClip = null;   // c04 질주 이펙트(속도선·흙먼지) 전용 클립 사각형(뷰포트 px) — null 이면 아무것도 그리지 않는다
   var energy = 0, targetEnergy = 0;
   var pointer = { x: -999, y: -999, active: false };
   var plush = { x: W / 2, y: H / 2 };
@@ -67,8 +68,10 @@
       r: rand(0.6, 1.7), life: rand(5, 9), hue: '255,238,205', sway: rand(0.3, 1.0), ph: rand(0, 6.28) });
   }
   function spawnStreak() {
-    var y = rand(H * 0.15, H * 0.85);
-    add({ k: 'streak', x: W + 30, y: y, vx: rand(-1500, -900), vy: rand(-12, 12), life: rand(0.25, 0.5), len: rand(90, 220), a: rand(0.25, 0.6) });
+    if (!zoneClip) return;
+    var r = zoneClip;
+    var y = rand(r.top + r.h * 0.06, r.top + r.h * 0.94);
+    add({ k: 'streak', x: r.left + r.w + 24, y: y, vx: rand(-1500, -900), vy: rand(-12, 12), life: rand(0.25, 0.5), len: rand(90, 220), a: rand(0.18, 0.46) });
   }
   function spawnShootingStar() {
     // 저프레임 환경에서 유성이 우적 쌓이지 않도록 동시 2개로 제한 (60fps 에서는 영향 없음)
@@ -89,11 +92,17 @@
         r: rand(1.2, 3.4), life: rand(0.7, 1.8), rot: rand(0, 6.28), vr: rand(-4, 4), drag: 0.93 });
     }
   }
-  function spawnPuff(x, y, n) {
+  function spawnPuff(x, y, n, gallop) {
     for (var i = 0; i < n; i++) {
       add({ k: 'puff', x: x + rand(-30, 30), y: y + rand(-8, 8), vx: rand(-60, 20), vy: rand(-28, -4),
-        r: rand(8, 20), life: rand(0.5, 1.1), grow: rand(18, 42), a: rand(0.12, 0.28) });
+        r: rand(8, 20), life: rand(0.5, 1.1), grow: rand(18, 42), a: rand(0.12, 0.28), g: gallop ? 1 : 0 });
     }
+  }
+  // c04 질주 흙먼지 — 클립 사각형(말 사진) 안쪽에서만 생성
+  function spawnGallopPuff(n) {
+    if (!zoneClip) return;
+    var r = zoneClip;
+    spawnPuff(rand(r.left + r.w * 0.12, r.left + r.w * 0.88), rand(r.top + r.h * 0.64, r.top + r.h * 0.94), n, true);
   }
   function spawnStarBurst(x, y) {
     add({ k: 'ring', x: x, y: y, r: 6, vr: 300, life: 0.7, a: 0.9, hue: '190,215,255' });
@@ -134,12 +143,11 @@
     riders:    { rate: isMobile ? 9 : 13, spawn: function () { var r = Math.random(); if (r < 0.18) spawnWindLine(); else if (r < 0.58) spawnEmber(); else spawnDust(); }, shoot: true },
     parchment: { rate: 4, spawn: spawnMote },
     sleep:     { rate: 4, spawn: spawnMote },
-    gallop:    { rate: 4, spawn: function () { spawnPuff(rand(W * 0.1, W * 0.9), H * rand(0.72, 0.95), 1); } },
+    gallop:    { rate: 4, spawn: function () { spawnGallopPuff(1); } },
     freedom:   { rate: isMobile ? 9 : 13, spawn: function () { var r = Math.random(); if (r < 0.14) spawnWindLine(); else spawnPollen(); }, shoot: true },
     ruins:     { rate: isMobile ? 18 : 26, spawn: function () { var r = Math.random(); if (r < 0.10) spawnWindLine(); else if (r < 0.58) spawnDebris(); else spawnAsh(); }, crow: true },
     wake:      { rate: 5, spawn: spawnMote },
     weathered: { rate: isMobile ? 22 : 32, spawn: function () { var r = Math.random(); if (r < 0.5) spawnSnowStreak(); else spawnAsh(); } },
-    set:       { rate: 9, spawn: function () { spawnOrbitGold(); } },
     finale:    { rate: isMobile ? 7 : 11, spawn: function () { Math.random() < 0.6 ? spawnPollen() : spawnGoldDust(); }, shoot: true },
     silence:   { rate: isMobile ? 2 : 3, spawn: spawnDust, shoot: true },
     reveal:    { rate: isMobile ? 10 : 16, spawn: function () { Math.random() < 0.55 ? spawnGoldDust() : spawnPollen(); } }
@@ -175,7 +183,7 @@
     }
     // gallop streaks & puffs
     if (zone === 'gallop' && energy > 0.2 && Math.random() < energy * dt * 22) spawnStreak();
-    if (zone === 'gallop' && Math.random() < energy * dt * 9) spawnPuff(rand(W * 0.15, W * 0.85), H * rand(0.78, 0.97), 2);
+    if (zone === 'gallop' && Math.random() < energy * dt * 9) spawnGallopPuff(2);
 
     // integrate
     for (var i = particles.length - 1; i >= 0; i--) {
@@ -216,7 +224,7 @@
         p.x += p.vx * dt; p.y += (p.vy + Math.sin(p.age * 1.8) * 8) * dt;
       }
       // pointer repulsion (finale / freedom / plush)
-      if (pointer.active && (zone === 'finale' || zone === 'freedom' || zone === 'set')) {
+      if (pointer.active && (zone === 'finale' || zone === 'freedom')) {
         var dx = p.x - pointer.x, dy = p.y - pointer.y;
         var d2 = dx * dx + dy * dy;
         if (d2 < 12100 && d2 > 0.01) {
@@ -234,6 +242,15 @@
       var k = p.age / p.life;
       var fade = k < 0.15 ? k / 0.15 : k > 0.7 ? (1 - k) / 0.3 : 1;
       if (fade < 0) fade = 0;
+      // c04 질주 파티클(속도선·흙먼지)은 말 사진 클립 사각형 밖으로 절대 나가지 않는다
+      var gallopFx = (p.k === 'streak' || p.g === 1);
+      if (gallopFx) {
+        if (!zoneClip) continue;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(zoneClip.left, zoneClip.top, zoneClip.w, zoneClip.h);
+        ctx.clip();
+      }
 
       if (p.k === 'dust') {
         ctx.globalCompositeOperation = 'lighter';
@@ -365,6 +382,7 @@
         ctx.stroke();
         ctx.restore();
       }
+      if (gallopFx) ctx.restore();
     }
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -380,7 +398,7 @@
   requestAnimationFrame(frame);
 
   /* ---------- public API ---------- */
-  var CLEAN_ON_ENTER = { set: true, silence: true, reveal: true, finale: true, wake: true };
+  var CLEAN_ON_ENTER = { silence: true, reveal: true, finale: true, wake: true };
   window.FX = {
     setZone: function (z) {
       if (!ZONE_TABLE[z]) return;
@@ -394,6 +412,7 @@
     },
     getZone: function () { return zone; },
     setGallop: function (v) { targetEnergy = Math.max(0, Math.min(1, v)); },
+    setZoneClip: function (r) { zoneClip = (r && r.w > 0 && r.h > 0) ? r : null; },
     setPlush: function (x, y) { plush.x = x; plush.y = y; },
     setPointer: function (x, y, active) { pointer.x = x; pointer.y = y; pointer.active = !!active; if (window.Cosmos) window.Cosmos.setPointer((x / W - 0.5) * 2, (0.5 - y / H) * 2); },
     starBurst: function (x, y) { spawnStarBurst(x, y); },

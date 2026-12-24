@@ -31,7 +31,6 @@
   --h-ch7:calc(var(--w-ch7) * 1344 / 756);
   --h-ch8a:calc(100vw * 1320 / 1344);
   --h-ch8b:calc(var(--w-ch8b) * 1344 / 756);
-  --h-ch9:calc(100vw * 1400 / 1344);
 }
 @media (min-width:760px){
   :root{
@@ -291,8 +290,10 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 #ch6{z-index:20;margin-top:calc(var(--h-ch5) * -0.167)}
 #ch7{z-index:19;margin-top:calc(var(--h-ch6) * -0.06)}
 #ch8{z-index:18;margin-top:calc(var(--h-ch7) * -0.04)}
-#ch9{z-index:17;margin-top:calc(var(--h-ch8b) * -0.05)}
-#finale{z-index:18;margin-top:calc(var(--h-ch9) * -0.28)}
+/* c09 제단 컷 제거 — ch8b(눈보라 폐허) 하단 페더에 바로 이어서 finale 문장이 올라온다 */
+#finale{z-index:19;margin-top:calc(var(--h-ch8b) * -0.11)}
+/* ch3 컷 하단 페더(23px)는 c04 사진 상단과 겹쳐 보이므로 터치를 통과시켜 사진 전체가 히트존이 되게 한다 */
+#ch3 .art-hold{pointer-events:none}
 
 .cut{position:relative;margin:0;display:block;overflow:visible}
 .cut--wide{width:100%}
@@ -392,11 +393,6 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   filter:blur(10px);mix-blend-mode:screen;animation:coronaPulse 6.5s ease-in-out infinite alternate;
 }
 @keyframes coronaPulse{0%{opacity:.55;transform:scale(.96)}100%{opacity:1;transform:scale(1.06)}}
-.altar-rays{
-  left:28%;top:-4%;width:46%;height:74%;
-  background:linear-gradient(176deg, rgba(255,224,152,.30) 0%, rgba(255,214,130,.12) 40%, transparent 72%);
-  filter:blur(12px);mix-blend-mode:screen;animation:beamBreath 5.5s ease-in-out infinite alternate;
-}
 .fx-wind{
   left:0;right:0;top:30%;height:40%;mix-blend-mode:screen;opacity:.5;
   background:linear-gradient(92deg, transparent 0%, rgba(220,230,255,.13) 30%, transparent 60%, rgba(255,240,210,.10) 80%, transparent 100%);
@@ -406,25 +402,42 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 }
 .wind-1{top:26%;height:36%;animation-duration:9s}
 .wind-2{top:18%;height:34%;opacity:.42;animation-duration:4.2s}
+/* c04 바람 레이어는 사진(컷 상단 756/1460) 안쪽으로만 제한 */
+.gallop-frame .wind-2{top:18%;height:33.6%}
 @keyframes windSlide{from{transform:translate3d(34%,0,0)}to{transform:translate3d(-34%,0,0)}}
 
-/* ---------- CH IV gallop speed lines (baked alpha webp) ---------- */
+/* ---------- CH IV gallop — 속도선·바람·흔들림·히트존 모두 말 사진 박스(컷 상단 756/1460) 안쪽 전용 ----------
+   .speed-clip: 사진 높이와 1:1 일치하는 클리핑 박스(overflow:hidden + 상하 페이드 마스크) → 여백·대사·c05로 1px도 새지 않는다 */
+.speed-clip{
+  position:absolute;left:0;top:0;width:100%;height:calc(100% * 756 / 1460);
+  overflow:hidden;z-index:3;pointer-events:none;mix-blend-mode:screen;
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0) 0%, #000 8%, #000 82%, rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,0) 0%, #000 8%, #000 82%, rgba(0,0,0,0) 100%);
+}
 .speedlines{
-  position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
-  transition:opacity .3s;
+  position:absolute;left:-15%;top:0;width:130%;height:100%;
+  pointer-events:none;opacity:0;transition:opacity .3s;
   background:url("../assets/v4/speedlines.webp") center/100% 100% no-repeat;
-  background-size:130% 110%;
-  mix-blend-mode:screen;
   will-change:transform;
   animation:speedSlide 0.42s linear infinite paused;
 }
 .gallop-frame.is-galloping .speedlines{
-  opacity:calc(.30 + var(--energy,0) * .70);
+  opacity:calc(.55 + var(--energy,0) * .45);
   animation-play-state:running;
 }
 /* background-position 애니메이션은 매 프레임 리페인트 → 합성 전용 transform 이동으로 교체 (iOS 60fps) */
-@keyframes speedSlide{from{transform:translate3d(13%,0,0)}to{transform:translate3d(-13%,0,0)}}
-.gallop-frame.is-galloping{animation:gallopShake .2s linear infinite}
+@keyframes speedSlide{from{transform:translate3d(11.5%,0,0)}to{transform:translate3d(-11.5%,0,0)}}
+/* 흔들림은 사진(.art-hold)에만 — 대사 문단은 흔들리지 않는다 */
+.gallop-frame.is-galloping .art-hold{animation:gallopShake .2s linear infinite}
+/* 홀드 히트존: 사진 실제 박스와 1:1 — 상하 여백·대사·다음 컷은 눌러도 발동하지 않는다 */
+.gallop-hit{
+  position:absolute;left:0;top:0;width:100%;height:calc(100% * 756 / 1460);
+  z-index:4;pointer-events:auto;touch-action:pan-y;cursor:grab;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+}
+.gallop-hit:active{cursor:grabbing}
+.gallop-frame .art-hold{pointer-events:none}
 @keyframes gallopShake{
   0%{transform:translate3d(0,0,0)}
   20%{transform:translate3d(calc(var(--energy,0)*2.2px), calc(var(--energy,0)*-1.6px),0)}

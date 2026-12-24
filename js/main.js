@@ -61,7 +61,7 @@
 
   var MOODS = {
     opening: 'night', riders: 'night', parchment: 'ember', sleep: 'rose', gallop: 'violet',
-    freedom: 'gold', ruins: 'eclipse', wake: 'rose', weathered: 'ash', set: 'radiance',
+    freedom: 'gold', ruins: 'eclipse', wake: 'rose', weathered: 'ash',
     finale: 'moon', silence: 'void', reveal: 'moon'
   };
   var COSMOS_TINT = {
@@ -301,10 +301,20 @@
     if (window.FX) window.FX.setGallop(gState.energy);
     if (gallopFrame) gallopFrame.classList.toggle('is-galloping', gState.energy > 0.12);
   }
+  /* c04 이펙트(먼지·속도 파티클)는 말 사진 박스 안쪽으로만 — FX 전역 캔버스에 그릴 때 클립할 사각형(뷰포트 좌표) */
+  function gallopPhotoRect() {
+    if (!gallopFrame) return null;
+    var hold = gallopFrame.querySelector('.art-hold');
+    if (!hold) return null;
+    var r = hold.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return null;
+    return { left: r.left, top: r.top, w: r.width, h: r.height * (756 / 1460) };
+  }
   if (gallopFrame) {
-    var gHold = gallopFrame.querySelector('.art-hold');
+    /* 히트존은 사진 실제 박스(.gallop-hit)에만 바인딩 — 대사·여백·다음 컷은 눌러도 발동하지 않는다 */
+    var gHold = gallopFrame.querySelector('.gallop-hit');
     gState.hint = gallopFrame.querySelector('.hint-mark');
-    gHold.addEventListener('pointerdown', function (e) {
+    if (gHold) gHold.addEventListener('pointerdown', function (e) {
       gState.dragging = true;
       gState.lastX = e.clientX; gState.lastT = performance.now();
       setGallopEnergy(Math.max(gState.energy, 0.45));
@@ -314,7 +324,7 @@
       if (gState.hint && !gState.hint.classList.contains('done')) gState.hint.classList.add('done');
       if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxWhoosh();
     });
-    gHold.addEventListener('pointermove', function (e) {
+    if (gHold) gHold.addEventListener('pointermove', function (e) {
       if (!gState.dragging) return;
       var now = performance.now();
       var dx = e.clientX - gState.lastX;
@@ -324,7 +334,7 @@
       setGallopEnergy(clamp(gState.energy * 0.78 + Math.min(1, speed / 650) * 0.7, 0, 1));
       if (gState.energy > 0.35 && gState.hint && !gState.hint.classList.contains('done')) gState.hint.classList.add('done');
     });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+    if (gHold) ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
       gHold.addEventListener(ev, function () {
         gState.dragging = false;
         // 손을 떼면 질주 영상 정지 (속도선·발굽·먼지는 기존 에너지 감쇠로 자연스럽게 사그라든다)
@@ -333,22 +343,7 @@
     });
   }
 
-  /* ================= 10. silent altar — gold burst on tap ================= */
-  var setReveal = doc.getElementById('setReveal');
-  function setBurst(x, y) {
-    if (window.FX) { window.FX.goldBurst(x, y, 36); window.FX.setPlush(x, y); }
-    if (window.AudioEngine && window.AudioEngine.unlocked) window.AudioEngine.sfxSparkle();
-  }
-  if (setReveal) {
-    setReveal.addEventListener('pointerdown', function (e) { setBurst(e.clientX, e.clientY); });
-    setReveal.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        var r = setReveal.getBoundingClientRect();
-        setBurst(r.left + r.width / 2, r.top + r.height / 2);
-      }
-    });
-  }
+  /* (c09 제단 컷 제거 — 제단 톡톡 골드 버스트·오르빗 인터랙션 삭제) */
 
   /* ================= 11. REVEAL — slam-in + gold flash ================= */
   var revealStage = doc.getElementById('revealStage');
@@ -509,7 +504,6 @@
   /* ================= 15. rAF life loop ================= */
   var lastNow = performance.now();
   var hbLast = 0;
-  var setCenterTick = 0;
   var lineHeart = doc.querySelector('.line-heart');
   var lastHeroKey = '';
   var lastHeroOp = '';
@@ -571,6 +565,8 @@
 
     /* gallop decay + hoofbeat audio */
     if (gallopFrame) {
+      /* c04 전역 FX 캔버스 파티클(속도선·먼지)은 이 프레임의 말 사진 박스로만 클립 */
+      if (window.FX) window.FX.setZoneClip(activeZone === 'gallop' ? gallopPhotoRect() : null);
       if (!gState.dragging && gState.energy > 0) {
         setGallopEnergy(gState.energy - dt * 0.5);
       }
@@ -590,15 +586,6 @@
       lineHeart.style.textShadow = '0 0 ' + (16 + 26 * s) + 'px rgba(255,140,120,' + (0.22 + 0.3 * (s - 1) * 40).toFixed(2) + '), 0 2px 14px rgba(0,0,0,.85)';
     }
 
-    /* altar center for orbiting gold (only near CH IX) */
-    if (setReveal && activeZone === 'set') {
-      setCenterTick += dt;
-      if (setCenterTick > 0.25) {
-        setCenterTick = 0;
-        var pr = setReveal.getBoundingClientRect();
-        if (window.FX) window.FX.setPlush(pr.left + pr.width / 2, pr.top + pr.height / 2);
-      }
-    }
   }
   requestAnimationFrame(frame);
 })();
