@@ -98,22 +98,15 @@
     scrollArrow.classList.toggle('gone', scrollY > 40);
   }
 
-  /* ================= 4. parallax measure ================= */
-  var parallaxEls = $$('[data-parallax]');
+  /* ================= 4. cut measure (scroll-linked life) ================= */
+  var cutEls = $$('.cut');
   var measured = [];
   function measure() {
     vh = window.innerHeight;
     var sy = window.pageYOffset || doc.documentElement.scrollTop;
-    measured = parallaxEls.map(function (el, i) {
+    measured = cutEls.map(function (el, i) {
       var r = el.getBoundingClientRect();
-      var hold = el.querySelector('.art-hold');
-      var ah = hold ? hold.getBoundingClientRect().height : r.height;
-      return {
-        el: el, top: r.top + sy, h: r.height, ah: ah,
-        sp: parseFloat(el.getAttribute('data-parallax')) || 0.1,
-        zoom: parseFloat(el.getAttribute('data-zoom')) || 1.06,
-        i: i
-      };
+      return { el: el, art: el.querySelector('.art'), top: r.top + sy, h: r.height, i: i, lp: null, lsc: null };
     });
   }
   measure();
@@ -190,6 +183,33 @@
         ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 6.283); ctx.fill();
       }
       ctx.globalCompositeOperation = 'source-over';
+      // v4: 먼지 레이어도 컷 알파 모양(사선 + 아치 돌출)과 똑같이 잘라 '사각 먼지 판'이 보이지 않게 한다
+      try {
+        var data = ctx.getImageData(0, 0, cv.width, cv.height);
+        var Wc = cv.width, Hc = cv.height;
+        var IW = parseFloat(cv.dataset.w || '1344'), IH = parseFloat(cv.dataset.h || '756');
+        var dg = (cv.dataset.diag || '').split(',').map(Number);
+        var dm = (cv.dataset.dome || '').split(',').map(Number);
+        var fw = parseFloat(cv.dataset.fw || '36');
+        var sst = function (e0, e1, x) { var t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+        for (var py = 0; py < Hc; py++) {
+          var iy = py / Hc * IH;
+          for (var px = 0; px < Wc; px++) {
+            var ix = px / Wc * IW;
+            var b = dg.length === 2 ? dg[0] + (dg[1] - dg[0]) * (ix / (IW - 1)) : IH;
+            if (dm.length === 4) {
+              var wgt = sst(dm[0], dm[0] + dm[3], ix) * (1 - sst(dm[1] - dm[3], dm[1], ix));
+              b = b + (dm[2] - b) * wgt;
+            }
+            var av = 1 - sst(b - fw, b + fw, iy);
+            if (av < 1) {
+              var oi = (py * Wc + px) * 4 + 3;
+              data.data[oi] = Math.round(data.data[oi] * av);
+            }
+          }
+        }
+        ctx.putImageData(data, 0, 0);
+      } catch (e) {}
     }
     initDust();
     window.addEventListener('resize', function () { if (!revealed) initDust(); }, { passive: true });
@@ -341,7 +361,7 @@
       setCta.setAttribute('rel', 'noopener noreferrer');
       setCta.removeAttribute('aria-haspopup');
       setCta.removeAttribute('role');
-      setCta.setAttribute('aria-label', '『준규세트』 1,990원 구매하러 가기 (새 탭에서 열림)');
+      setCta.setAttribute('aria-label', '『준규세트』 보러가기 · 1,990원 (새 탭에서 열림)');
     } else {
       setCta.setAttribute('href', '#');
       setCta.addEventListener('click', function (e) { e.preventDefault(); openSetModal(); });
@@ -434,27 +454,39 @@
         var heroKey = scrollY.toFixed(1) + '|' + hp.toFixed(4);
         if (heroKey !== lastHeroKey) {
           lastHeroKey = heroKey;
-          heroStage.style.transform = 'translate3d(0,' + (scrollY * 0.42).toFixed(1) + 'px,0) scale(' + (1 + hp * 0.14).toFixed(4) + ')';
-          var heroOp = clamp(1 - Math.max(0, hp - 0.62) / 0.75, 0, 1).toFixed(3);
+          heroStage.style.transform = 'translate3d(0,' + (scrollY * 0.06).toFixed(1) + 'px,0) scale(' + (1 + hp * 0.04).toFixed(4) + ')';
+          var heroOp = clamp(1 - Math.max(0, hp - 0.45) / 0.36, 0, 1).toFixed(3);
           if (heroOp !== lastHeroOp) { lastHeroOp = heroOp; heroStage.style.opacity = heroOp; }
         }
       }
-      /* cuts — parallax + scroll-linked ken burns */
+      /* cuts — scroll-linked life: breathing scale, collapsing statue, light shifts */
       for (var i = 0; i < measured.length; i++) {
         var m = measured[i];
         var screenTop = m.top - scrollY;
-        if (screenTop > vhNow * 1.3 || screenTop + m.h < -vhNow * 0.4) continue;
+        if (screenTop > vhNow * 1.4 || screenTop + m.h < -vhNow * 0.5) continue;
         var mid = scrollY + vhNow / 2;
         var p = clamp((mid - (m.top + m.h / 2)) / ((m.h + vhNow) / 2), -1, 1);
-        var amp = Math.min(28 * (m.sp / 0.1), Math.max(5, m.ah * 0.04));
-        var py = -p * amp;
-        var zoom = m.zoom + 0.028 * Math.sin(now * 0.00033 + m.i * 1.7) + 0.03 * (1 - Math.abs(p));
-        if (Math.abs(py - (m.lpy === undefined ? 999 : m.lpy)) > 0.25) {
-          m.lpy = py;
-          m.el.style.setProperty('--py', py.toFixed(1) + 'px');
+        if (m.lp === null || Math.abs(p - m.lp) > 0.008) {
+          m.lp = p;
           m.el.style.setProperty('--p', p.toFixed(3));
+          if (m.art) {
+            if (m.el.classList.contains('cut--ch6')) {
+              /* 거상이 스크롤에 따라 서서히 기울어지며 모래로 꺼져 내려간다 */
+              var fall = (p + 1) * 0.5;
+              var tilt = -1.4 + fall * 3.8;
+              var dy = fall * fall * 22;
+              m.art.style.transform = 'translate3d(0,' + dy.toFixed(1) + 'px,0) rotate(' + tilt.toFixed(2) + 'deg) scale(' + (1.004 + 0.010 * (1 - Math.abs(p))).toFixed(4) + ')';
+              m.el.style.setProperty('--fall', (fall * 10).toFixed(2));
+              m.el.style.setProperty('--tilt', tilt.toFixed(2));
+            } else if (!m.el.classList.contains('cut--ch8b')) {
+              var sc = 1.002 + 0.014 * (1 - Math.abs(p));
+              if (m.lsc === null || Math.abs(sc - m.lsc) > 0.0006) {
+                m.lsc = sc;
+                m.art.style.transform = 'scale(' + sc.toFixed(4) + ')';
+              }
+            }
+          }
         }
-        m.el.style.setProperty('--zoom', zoom.toFixed(4));
       }
     }
 

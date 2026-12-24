@@ -1,13 +1,14 @@
 /* =========================================================
-   초원의 별 — 내 영혼에는 초원의 별이 흐릅니다 (v3)
-   Full-bleed seamless scroll webtoon.
-   No frames · no boxes · organic masks · scroll-linked parallax.
+   초원의 별 — 내 영혼에는 초원의 별이 흐릅니다 (v4)
+   Seamless alpha-baked scroll webtoon.
+   - 모든 컷 경계는 RGBA WebP 알파 페더링 (마스크·불투명 덮개 0%)
+   - 사선 경계 + 중심 피사체 아치 돌출
+   - 컷은 어두운 연장으로 겹쳐 이어지고, 모든 대사는 그림 위에 얹힌다
    ========================================================= */
 
 :root{
   --ink:#04050d;
   --ink-2:#070a1c;
-  --fade:#060a18;
   --gold:#d8b36c;
   --gold-b:#f6e2ae;
   --gold-hi:#ffeec2;
@@ -15,7 +16,31 @@
   --muted:#b9ae97;
   --serif:'Gowun Batang','Noto Serif KR','Apple SD Gothic Neo','Malgun Gothic',serif;
   --display:'Cinzel','Gowun Batang',serif;
-  --pad:clamp(20px,5.6vw,44px);
+  --pad:clamp(18px, 5.4vw, 44px);
+  /* 패널 폭/높이 (겹침 마진 계산용) */
+  --w-ch3:min(84vw, 440px);
+  --w-ch6:min(100vw, 560px);
+  --w-ch7:min(84vw, 440px);
+  --w-ch8b:min(100vw, 560px);
+  --h-ch1:calc(100vw * 1480 / 1344);
+  --h-ch2:calc(100vw * 1180 / 1344);
+  --h-ch3:calc(var(--w-ch3) * 1344 / 756);
+  --h-ch4:calc(100vw * 1460 / 1344);
+  --h-ch5:calc(100vw * 1200 / 1344);
+  --h-ch6:calc(var(--w-ch6) * 1540 / 756);
+  --h-ch7:calc(var(--w-ch7) * 1344 / 756);
+  --h-ch8a:calc(100vw * 1320 / 1344);
+  --h-ch8b:calc(var(--w-ch8b) * 1344 / 756);
+  --h-ch9:calc(100vw * 1400 / 1344);
+}
+@media (min-width:760px){
+  :root{
+    --w-ch3:min(34vw, 380px);
+    --w-ch6:min(46vw, 540px);
+    --w-ch7:min(30vw, 360px);
+    --w-ch8b:min(44vw, 540px);
+    --pad:clamp(24px, 6.4vw, 110px);
+  }
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -41,24 +66,24 @@ img{max-width:100%}
 }
 .mood{position:fixed;inset:0;z-index:20;pointer-events:none;mix-blend-mode:screen}
 .mood i{position:absolute;inset:0;opacity:0;transition:opacity 1.9s ease;will-change:opacity}
-.mood i[data-m="night"]{background:radial-gradient(ellipse 90% 70% at 50% 12%, rgba(64,96,210,.22), transparent 66%)}
-.mood i[data-m="ember"]{background:radial-gradient(ellipse 80% 70% at 24% 62%, rgba(226,146,62,.24), transparent 68%), radial-gradient(ellipse 50% 40% at 78% 78%, rgba(255,190,110,.10), transparent 70%)}
-.mood i[data-m="violet"]{background:radial-gradient(ellipse 90% 70% at 50% 46%, rgba(116,86,232,.18), transparent 68%)}
-.mood i[data-m="gold"]{background:radial-gradient(ellipse 100% 74% at 50% 86%, rgba(255,194,96,.26), transparent 68%), radial-gradient(ellipse 60% 40% at 50% 12%, rgba(120,140,255,.10), transparent 70%)}
-.mood i[data-m="eclipse"]{background:radial-gradient(circle at 50% 26%, rgba(214,64,44,.30) 0%, rgba(150,36,32,.16) 26%, transparent 52%), radial-gradient(ellipse 90% 70% at 50% 86%, rgba(120,46,36,.18), transparent 66%)}
-.mood i[data-m="rose"]{background:radial-gradient(ellipse 80% 66% at 50% 20%, rgba(255,186,158,.20), transparent 66%), radial-gradient(ellipse 70% 50% at 78% 60%, rgba(255,214,170,.10), transparent 70%)}
-.mood i[data-m="ash"]{background:radial-gradient(ellipse 90% 70% at 50% 60%, rgba(150,168,196,.14), transparent 68%)}
-.mood i[data-m="radiance"]{background:radial-gradient(ellipse 74% 62% at 50% 42%, rgba(255,208,124,.30), transparent 66%)}
-.mood i[data-m="moon"]{background:radial-gradient(ellipse 80% 64% at 50% 30%, rgba(208,224,255,.20), transparent 66%)}
-.mood i[data-m="void"]{background:radial-gradient(ellipse 90% 70% at 50% 40%, rgba(18,26,64,.30), transparent 70%)}
+.mood i[data-m="night"]{background:radial-gradient(ellipse 90% 70% at 50% 12%, rgba(58,86,190,.12), transparent 66%)}
+.mood i[data-m="ember"]{background:radial-gradient(ellipse 80% 70% at 24% 62%, rgba(226,146,62,.14), transparent 68%), radial-gradient(ellipse 50% 40% at 78% 78%, rgba(255,190,110,.06), transparent 70%)}
+.mood i[data-m="violet"]{background:radial-gradient(ellipse 90% 70% at 50% 46%, rgba(84,66,170,.06), transparent 68%)}
+.mood i[data-m="gold"]{background:radial-gradient(ellipse 100% 74% at 50% 86%, rgba(255,194,96,.14), transparent 68%), radial-gradient(ellipse 60% 40% at 50% 12%, rgba(120,140,255,.06), transparent 70%)}
+.mood i[data-m="eclipse"]{background:radial-gradient(circle at 50% 26%, rgba(200,58,40,.16) 0%, rgba(140,34,30,.08) 26%, transparent 52%), radial-gradient(ellipse 90% 70% at 50% 86%, rgba(110,42,34,.10), transparent 66%)}
+.mood i[data-m="rose"]{background:radial-gradient(ellipse 80% 66% at 50% 20%, rgba(255,186,158,.12), transparent 66%), radial-gradient(ellipse 70% 50% at 78% 60%, rgba(255,214,170,.06), transparent 70%)}
+.mood i[data-m="ash"]{background:radial-gradient(ellipse 90% 70% at 50% 60%, rgba(140,158,190,.09), transparent 68%)}
+.mood i[data-m="radiance"]{background:radial-gradient(ellipse 74% 62% at 50% 42%, rgba(255,208,124,.16), transparent 66%)}
+.mood i[data-m="moon"]{background:radial-gradient(ellipse 80% 64% at 50% 30%, rgba(198,214,255,.12), transparent 66%)}
+.mood i[data-m="void"]{background:radial-gradient(ellipse 90% 70% at 50% 40%, rgba(14,20,54,.18), transparent 70%)}
 .mood i.on{opacity:1}
 
 .vignette{
   position:fixed;inset:0;z-index:30;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 46%, transparent 44%, rgba(0,0,5,.5) 100%);
+  background:radial-gradient(ellipse at 50% 46%, transparent 48%, rgba(0,0,5,.42) 100%);
 }
 .grain{
-  position:fixed;inset:-60%;z-index:31;pointer-events:none;opacity:.07;
+  position:fixed;inset:-60%;z-index:31;pointer-events:none;opacity:.06;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size:240px 240px;
   animation:grainShift 1.1s steps(3) infinite;
@@ -71,7 +96,7 @@ img{max-width:100%}
   100%{transform:translate3d(0,0,0)}
 }
 
-/* ---------- top bar — only a tiny BGM icon ---------- */
+/* ---------- top bar — tiny BGM icon (spins while playing) ---------- */
 .topbar{
   position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;left:auto;
   z-index:50;display:flex;justify-content:flex-end;pointer-events:none;
@@ -88,14 +113,14 @@ img{max-width:100%}
   -webkit-tap-highlight-color:transparent;
   padding:0;
 }
-.bgm-toggle svg{width:17px;height:17px;display:block}
+.bgm-toggle svg{width:17px;height:17px;display:block;transform-origin:50% 50%}
 .bgm-toggle:hover{border-color:rgba(246,226,174,.8);color:#ffeec2}
 .bgm-toggle[aria-pressed="true"]{
   color:#ffe9b8;border-color:rgba(246,226,174,.78);
   background:rgba(46,32,10,.5);
   box-shadow:0 0 22px -4px rgba(246,206,120,.7);
 }
-.bgm-toggle[aria-pressed="true"] svg{animation:none}
+.bgm-toggle[aria-pressed="true"] svg{animation:noteSpin 3.6s linear infinite}
 .bgm-toggle.is-blocked{opacity:.6}
 @keyframes noteSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 
@@ -107,11 +132,11 @@ main,footer{display:block}
    OPENING — 100svh, title only, iris-of-starlight reveal
    ========================================================= */
 .opening{
-  position:relative;z-index:2;
+  position:relative;z-index:26;
   height:100svh;min-height:560px;
   display:flex;align-items:center;justify-content:center;
-  text-align:center;overflow:hidden;
-  background:#02030a;
+  text-align:center;overflow:visible;
+  background:transparent;
 }
 .hero-stage{
   position:absolute;inset:0;pointer-events:none;
@@ -133,22 +158,19 @@ html.ready .hero-art-wrap{animation:heroIris 3.2s cubic-bezier(.22,.62,.18,1) fo
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:42% 56%;
   transform-origin:52% 56%;
-  transform:scale(1.12);
+  transform:scale(1.1);
   filter:saturate(1.03) contrast(1.02) brightness(.96);
-  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.6) 0%, #000 13%, #000 62%, rgba(0,0,0,.55) 78%, transparent 92%);
-  mask-image:linear-gradient(to bottom, rgba(0,0,0,.6) 0%, #000 13%, #000 62%, rgba(0,0,0,.55) 78%, transparent 92%);
   animation:heroCam 18s cubic-bezier(.16,.5,.2,1) both;
   will-change:transform;
 }
 @keyframes heroCam{
-  0%{transform:scale(1.13) translate3d(-1.2%,.6%,0)}
+  0%{transform:scale(1.11) translate3d(-1.2%,.6%,0)}
   56%{transform:scale(1.02) translate3d(0,0,0)}
-  100%{transform:scale(1.045) translate3d(.7%,-.4%,0)}
+  100%{transform:scale(1.04) translate3d(.7%,-.4%,0)}
 }
 @media (min-width:760px){
   .hero-art{object-position:50% 58%}
 }
-/* the single star that blooms into moonlight exposure */
 .hero-star{
   position:absolute;left:58%;top:30%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;
   background:radial-gradient(circle,#fffdf5 0%, #ffeec2 38%, rgba(255,220,150,0) 72%);
@@ -168,16 +190,15 @@ html.ready .hero-star{animation:starFlash 3.6s cubic-bezier(.2,.6,.2,1) both}
 }
 .hero-star::before{width:64px;height:1px}
 .hero-star::after{width:1px;height:64px;background:linear-gradient(180deg,transparent,rgba(255,246,220,.95),transparent)}
-/* low mist / steppe wind sweeping around the riders */
 .hero-mist{position:absolute;left:-22%;right:-22%;pointer-events:none;filter:blur(16px);mix-blend-mode:screen}
 .hero-mist.m1{
   bottom:4%;height:32%;
-  background:radial-gradient(ellipse 58% 60% at 40% 70%, rgba(158,178,236,.22), transparent 70%);
+  background:radial-gradient(ellipse 58% 60% at 40% 70%, rgba(158,178,236,.18), transparent 70%);
   animation:mistA 24s ease-in-out infinite alternate;
 }
 .hero-mist.m2{
   bottom:-6%;height:40%;
-  background:radial-gradient(ellipse 52% 60% at 64% 74%, rgba(232,206,162,.14), transparent 72%);
+  background:radial-gradient(ellipse 52% 60% at 64% 74%, rgba(232,206,162,.12), transparent 72%);
   animation:mistB 32s ease-in-out infinite alternate;
 }
 @keyframes mistA{from{transform:translate3d(-5%,0,0)}to{transform:translate3d(6%,-2%,0)}}
@@ -185,12 +206,8 @@ html.ready .hero-star{animation:starFlash 3.6s cubic-bezier(.2,.6,.2,1) both}
 .hero-veil{
   position:absolute;inset:0;pointer-events:none;
   background:
-    linear-gradient(180deg, rgba(4,5,13,.82) 0%, rgba(4,5,13,.16) 22%, rgba(4,5,13,0) 44%, rgba(4,5,13,.2) 66%, rgba(4,5,13,.94) 100%),
-    radial-gradient(ellipse at 50% 44%, transparent 42%, rgba(3,4,11,.5) 100%);
-}
-.hero-fade{
-  position:absolute;left:0;right:0;bottom:-1px;height:26svh;z-index:1;pointer-events:none;
-  background:linear-gradient(to bottom, rgba(4,5,13,0) 0%, rgba(4,5,13,.45) 40%, rgba(4,5,13,.9) 76%, #04050d 100%);
+    linear-gradient(180deg, rgba(4,5,13,.78) 0%, rgba(4,5,13,.14) 22%, rgba(4,5,13,0) 46%, rgba(4,5,13,.10) 70%, rgba(4,5,13,.48) 100%),
+    radial-gradient(ellipse at 50% 44%, transparent 44%, rgba(3,4,11,.42) 100%);
 }
 .hero-content{
   position:relative;z-index:3;width:100%;padding:0 24px 6svh;
@@ -214,7 +231,6 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   55%{opacity:1}
   100%{opacity:1;filter:blur(0);transform:none;letter-spacing:.05em}
 }
-/* textless scroll chevron — fades away after the first nudge */
 .scroll-arrow{
   position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;
   width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;
@@ -228,104 +244,105 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 @keyframes arrowBob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 
 /* =========================================================
-   CHAPTERS & CUTS — full-bleed, borderless, organic masks
+   CHAPTERS & CUTS — alpha-baked panels, overlapped into one long scroll
    ========================================================= */
-.chapter{position:relative;z-index:3}
+.chapter{position:relative;pointer-events:none}
+#ch1{z-index:25;margin-top:-8svh}
+#ch2{z-index:24;margin-top:calc(var(--h-ch1) * -0.13)}
+#ch3{z-index:23;margin-top:calc(var(--h-ch2) * -0.12)}
+#ch4{z-index:22;margin-top:calc(var(--h-ch3) * -0.144)}
+#ch5{z-index:21;margin-top:calc(var(--h-ch4) * -0.114)}
+#ch6{z-index:20;margin-top:calc(var(--h-ch5) * -0.167)}
+#ch7{z-index:19;margin-top:calc(var(--h-ch6) * -0.156)}
+#ch8{z-index:18;margin-top:calc(var(--h-ch7) * -0.144)}
+#ch9{z-index:17;margin-top:calc(var(--h-ch8b) * -0.144)}
+#finale{z-index:18;margin-top:calc(var(--h-ch9) * -0.28)}
 
-.cut{position:relative;width:100%;--py:0px;--zoom:1.06;--p:0}
-.cut > .art-hold{position:absolute;inset:0;overflow:hidden;transform:translateZ(0);
-  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.5) 6%, #000 18%, #000 82%, rgba(0,0,0,.5) 94%, transparent 100%);
-  mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.5) 6%, #000 18%, #000 82%, rgba(0,0,0,.5) 94%, transparent 100%);
-}
+.cut{position:relative;margin:0;display:block;overflow:visible}
+.cut--wide{width:100%}
+.cut--col{margin-left:auto;margin-right:auto}
+.cut--ch3{width:var(--w-ch3)}
+.cut--ch6{width:var(--w-ch6)}
+.cut--ch7{width:var(--w-ch7)}
+.cut--ch8b{width:var(--w-ch8b);margin-top:calc(var(--h-ch8a) * -0.246)}
+.cut .art-hold{position:relative;width:100%;display:block;pointer-events:auto}
 .cut .art{
-  display:block;width:100%;height:100%;
-  object-fit:cover;object-position:var(--ox,50%) var(--oy,50%);
-  transform:translate3d(0,var(--py,0px),0) scale(var(--zoom,1.06));
+  display:block;width:100%;height:auto;
   will-change:transform;
-  filter:saturate(1.03) contrast(1.02);
-}
-.art-tone{
-  position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(180deg, rgba(4,6,22,.16) 0%, rgba(4,6,22,0) 28%, rgba(4,6,22,0) 68%, rgba(4,6,22,.42) 100%);
-  mix-blend-mode:multiply;
-}
-.art-glow{
-  position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 34%, rgba(150,175,255,.16), transparent 60%);
-  mix-blend-mode:screen;
-  opacity:calc(.78 + var(--p,0) * .34);
-}
-.art-glow.warm{background:radial-gradient(ellipse at 55% 38%, rgba(255,214,130,.42), rgba(255,186,90,.12) 44%, transparent 70%)}
-
-/* ---------- universal edge fades (real overlay gradients, iOS Safari safe) ---------
-   CSS mask-image is unreliable on WebKit when children are composited, so every
-   cut carries actual ::before / ::after gradient overlays that melt its edges
-   into the night (#050811). */
-.cut > .art-hold::before{
-  content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
-  background:
-    linear-gradient(to bottom, var(--fade) 0%, rgba(5,8,17,.8) calc(var(--ft,15%) * .42), rgba(5,8,17,0) var(--ft,15%)),
-    linear-gradient(to top, var(--fade) 0%, rgba(5,8,17,.8) calc(var(--fb,15%) * .42), rgba(5,8,17,0) var(--fb,15%));
+  transform-origin:50% 50%;
+  -webkit-backface-visibility:hidden;
+  backface-visibility:hidden;
 }
 
-/* ---------- CH I — 천년의 초원 ---------- */
-#ch1{margin-top:-8svh}
-.cut--ch1a{height:74svh;min-height:520px;--ar:1344/470;--ft:18%;--fb:20%}
-.cut--ch1a .art{--ox:50%;--oy:46%}
-.cut--ch1b{height:92svh;min-height:600px;margin-top:-8svh;--ar:1344/756;--ft:16%;--fb:18%}
-.cut--ch1b .art{--ox:30%;--oy:58%}
+/* ---------- living overlays (soft gradients — no masks, no rectangles) ---------- */
+.fx-mist,.fx-wind,.fx-beam,.fx-glow,.fx-grass{position:absolute;pointer-events:none;z-index:2}
+.fx-mist{
+  left:-8%;right:-8%;filter:blur(14px);mix-blend-mode:screen;opacity:.85;
+  background:radial-gradient(ellipse 55% 50% at 45% 55%, rgba(150,172,240,.16), transparent 72%);
+}
+.mist-low{top:18%;height:34%;animation:mistA 26s ease-in-out infinite alternate}
+.mist-ash{top:26%;height:36%;background:radial-gradient(ellipse 60% 50% at 55% 55%, rgba(150,168,200,.14), transparent 72%);animation:mistB 30s ease-in-out infinite alternate}
+.mist-snow{top:32%;height:40%;left:-14%;right:-14%;background:radial-gradient(ellipse 60% 50% at 40% 55%, rgba(210,222,245,.22), transparent 70%);animation:mistA 14s ease-in-out infinite alternate}
+.cloud-drift{top:2%;height:30%;background:radial-gradient(ellipse 58% 46% at 38% 40%, rgba(130,138,168,.18), transparent 70%);filter:blur(18px);animation:mistB 34s ease-in-out infinite alternate}
+.candle-flicker{
+  left:6%;top:6%;width:34%;height:26%;
+  background:radial-gradient(circle at 46% 50%, rgba(255,186,104,.42), rgba(255,150,70,.12) 38%, transparent 70%);
+  filter:blur(8px);mix-blend-mode:screen;animation:candleFlick 3.2s ease-in-out infinite alternate;
+}
+@keyframes candleFlick{0%{opacity:.72;transform:scale(1)}25%{opacity:.95;transform:scale(1.04)}50%{opacity:.68;transform:scale(.98)}75%{opacity:.9;transform:scale(1.02)}100%{opacity:.76;transform:scale(1)}}
+.dawn-breath{
+  left:6%;top:8%;width:68%;height:36%;
+  background:linear-gradient(118deg, rgba(255,236,196,.20) 0%, rgba(255,228,180,.08) 30%, transparent 62%);
+  filter:blur(10px);mix-blend-mode:screen;animation:beamBreath 7s ease-in-out infinite alternate;
+}
+.window-breath{
+  left:8%;top:6%;width:74%;height:42%;
+  background:linear-gradient(116deg, rgba(255,232,190,.22) 0%, rgba(255,222,170,.08) 34%, transparent 64%);
+  filter:blur(10px);mix-blend-mode:screen;animation:beamBreath 6s ease-in-out infinite alternate;
+}
+@keyframes beamBreath{0%{opacity:.55}100%{opacity:1}}
+.grass-wind{
+  top:46%;height:14%;left:0;right:0;
+  background:linear-gradient(96deg, transparent 0%, rgba(255,220,150,.16) 35%, rgba(255,235,190,.10) 55%, transparent 100%);
+  background-size:220% 100%;filter:blur(7px);mix-blend-mode:screen;
+  animation:grassSlide 11s linear infinite;
+}
+@keyframes grassSlide{from{background-position:130% 0}to{background-position:-130% 0}}
+.eclipse-pulse{
+  left:24%;top:4%;width:52%;aspect-ratio:1;
+  background:radial-gradient(circle, rgba(226,228,255,.30) 0%, rgba(190,200,255,.10) 34%, transparent 62%);
+  filter:blur(10px);mix-blend-mode:screen;animation:coronaPulse 6.5s ease-in-out infinite alternate;
+}
+@keyframes coronaPulse{0%{opacity:.55;transform:scale(.96)}100%{opacity:1;transform:scale(1.06)}}
+.altar-rays{
+  left:28%;top:-4%;width:46%;height:74%;
+  background:linear-gradient(176deg, rgba(255,224,152,.30) 0%, rgba(255,214,130,.12) 40%, transparent 72%);
+  filter:blur(12px);mix-blend-mode:screen;animation:beamBreath 5.5s ease-in-out infinite alternate;
+}
+.fx-wind{
+  left:0;right:0;top:30%;height:40%;mix-blend-mode:screen;opacity:.5;
+  background:linear-gradient(92deg, transparent 0%, rgba(220,230,255,.13) 30%, transparent 60%, rgba(255,240,210,.10) 80%, transparent 100%);
+  background-size:230% 100%;filter:blur(2px);
+  animation:windSlide 7.5s linear infinite;
+}
+.wind-1{top:26%;height:36%;animation-duration:9s}
+.wind-2{top:18%;height:34%;opacity:.42;animation-duration:4.2s}
+@keyframes windSlide{from{background-position:120% 0}to{background-position:-120% 0}}
 
-/* ---------- CH II — 헤로도토스의 편린 (slanted parchment) ---------- */
-.cut--ch2{height:86svh;min-height:560px;--ar:1344/756;--ft:20%;--fb:20%}
-.cut--ch2 > .art-hold{
-  clip-path:polygon(0 7%,100% 0,100% 93%,0 100%);
-  -webkit-clip-path:polygon(0 7%,100% 0,100% 93%,0 100%);
-}
-.cut--ch2 .art{--ox:50%;--oy:50%}
-.scratch-frame .dust{
-  position:absolute;inset:0;z-index:2;width:100%;height:100%;
-  cursor:crosshair;touch-action:pan-y;
-  transition:opacity 1.3s ease;
-}
-.scratch-frame.revealed .dust{opacity:.16;pointer-events:none}
-
-/* ---------- CH III — 꿈의 문 (arch doorway) ---------- */
-.cut--ch3{width:min(82vw,440px);height:auto;aspect-ratio:756/1344;margin:0 auto;--ar:756/1344;--ft:0%;--fb:20%}
-.cut--ch3 > .art-hold{
-  border-radius:50% 50% 0 0 / 17% 17% 0 0;
-  -webkit-mask-image:linear-gradient(to bottom, #000 64%, rgba(0,0,0,.5) 85%, transparent 100%);
-  mask-image:linear-gradient(to bottom, #000 64%, rgba(0,0,0,.5) 85%, transparent 100%);
-}
-.cut--ch3 .art{--ox:50%;--oy:44%}
-
-/* ---------- CH IV — 고삐 (diagonal close-up, drag to gallop) ---------- */
-.cut--ch4{height:98svh;min-height:620px;margin-top:1svh;--ar:1344/756;--ft:16%;--fb:18%}
-.cut--ch4 > .art-hold{
-  clip-path:polygon(0 4%,100% 0,100% 96%,0 100%);
-  -webkit-clip-path:polygon(0 4%,100% 0,100% 96%,0 100%);
-}
-.cut--ch4 .art{--ox:50%;--oy:50%}
-.gallop-frame .art-hold{touch-action:pan-y;cursor:grab}
-.gallop-frame .art-hold:active{cursor:grabbing}
+/* ---------- CH IV gallop speed lines (baked alpha webp) ---------- */
 .speedlines{
-  position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+  position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
   transition:opacity .3s;
-  background:
-    repeating-linear-gradient(101deg,
-      rgba(255,248,225,0) 0 34px,
-      rgba(255,244,214,.5) 36px,
-      rgba(255,244,214,0) 39px,
-      rgba(255,255,255,0) 78px);
-  background-size:260% 100%;
-  -webkit-mask-image:radial-gradient(ellipse at 46% 52%, transparent 22%, #000 82%);
-  mask-image:radial-gradient(ellipse at 46% 52%, transparent 22%, #000 82%);
+  background:url("../assets/v4/speedlines.webp") center/100% 100% no-repeat;
+  background-size:130% 110%;
   mix-blend-mode:screen;
+  animation:speedSlide 0.42s linear infinite paused;
 }
 .gallop-frame.is-galloping .speedlines{
-  opacity:calc(.25 + var(--energy,0) * .75);
-  animation:speedSlide .32s linear infinite;
+  opacity:calc(.30 + var(--energy,0) * .70);
+  animation-play-state:running;
 }
-@keyframes speedSlide{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes speedSlide{from{background-position:120% 0}to{background-position:-20% 0}}
 .gallop-frame.is-galloping{animation:gallopShake .2s linear infinite}
 @keyframes gallopShake{
   0%{transform:translate3d(0,0,0)}
@@ -336,93 +353,89 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 }
 .gallop-frame.is-dark .art{filter:saturate(1.06) contrast(1.05) brightness(.96)}
 
-/* ---------- CH V — 태고의 땅 (vast golden long shot) ---------- */
-.cut--ch5{height:100svh;min-height:640px;--ar:1344/756;--ft:16%;--fb:20%}
-.cut--ch5 .art{--ox:58%;--oy:56%}
-
-/* ---------- CH VI — 대왕도, 왕들의 주인도 (tall vertical panorama) ---------- */
-.cut--ch6{height:150svh;min-height:900px;--ar:756/1344;--ft:14%;--fb:22%}
-.cut--ch6 .art{--ox:50%;--oy:50%}
-
-/* ---------- CH VII — 새벽 (soft oval dawn) ---------- */
-.cut--ch7{width:min(86vw,420px);height:auto;aspect-ratio:756/1344;margin:0 auto;--ar:756/1344;--ft:0%;--fb:0%}
-.cut--ch7 > .art-hold{
-  border-radius:50%;
-  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.55) 80%, transparent 100%);
-  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.55) 80%, transparent 100%);
+/* ---------- CH VI statue: slow collapse tied to scroll (--tilt/--fall) ---------- */
+.cut--ch6 .art{
+  transform:translate3d(0, calc(var(--fall, 0) * 1px), 0) rotate(calc(var(--tilt, 0) * 1deg));
+  filter:brightness(calc(1 - var(--fall, 0) * 0.0028)) contrast(1.03);
 }
-.cut--ch7 > .art-hold::after{
-  content:"";position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:50%;
-  background:radial-gradient(ellipse 50% 50% at 50% 50%, rgba(5,8,17,0) 56%, rgba(5,8,17,.5) 78%, #050811 100%);
+.cut--ch8a .art{filter:saturate(.94) contrast(1.03) brightness(.96)}
+
+/* ---------- CH VIII-b: tiny breathing tremble in the snow ---------- */
+.cut--ch8b .art{animation:snowTremble 5.6s ease-in-out infinite}
+@keyframes snowTremble{
+  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+  22%{transform:translate3d(.25%,-.18%,0) rotate(.12deg)}
+  47%{transform:translate3d(-.22%,.14%,0) rotate(-.1deg)}
+  72%{transform:translate3d(.15%,-.2%,0) rotate(.08deg)}
 }
-.cut--ch7 .art{--ox:50%;--oy:46%}
 
-/* ---------- CH VIII — 풍화 ---------- */
-.cut--ch8a{height:66svh;min-height:470px;--ar:1344/756;--ft:18%;--fb:18%}
-.cut--ch8a > .art-hold{
-  clip-path:polygon(0 8%,100% 0,100% 92%,0 100%);
-  -webkit-clip-path:polygon(0 8%,100% 0,100% 92%,0 100%);
+/* ---------- CH II scratch dust (alpha-edged in JS, no clip) ---------- */
+.scratch-frame .dust{
+  position:absolute;left:0;top:0;width:100%;height:64.07%;z-index:2;
+  cursor:crosshair;touch-action:pan-y;
+  opacity:.96;transition:opacity 1.4s ease;
+  -webkit-tap-highlight-color:transparent;
 }
-.cut--ch8a .art{--ox:50%;--oy:52%}
-.cut--ch8b{height:138svh;min-height:860px;margin-top:-5svh;--ar:756/1344;--ft:14%;--fb:22%}
-.cut--ch8b .art{--ox:50%;--oy:50%}
+.scratch-frame.revealed .dust{opacity:.14;pointer-events:none}
 
-/* ---------- CH IX — 빛나는 제단 (silent, tappable) ---------- */
-.chapter-set{padding-bottom:2svh}
-.cut--ch9{height:96svh;min-height:600px;--ar:1344/756;--ft:20%;--fb:22%}
-.cut--ch9 .art{--ox:50%;--oy:52%}
-.cut--ch9 > .art-hold{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cut--ch9 > .art-hold:active{filter:brightness(1.08)}
-
-/* ---------- decorations: constellations crossing cut boundaries ---------- */
-.constellation{position:absolute;z-index:7;pointer-events:none;width:min(70vw,440px);opacity:.55;filter:drop-shadow(0 0 6px rgba(246,226,174,.32))}
-.const-a{right:1%;top:82%}
+/* ---------- decorations ---------- */
+.constellation{position:absolute;z-index:4;pointer-events:none;width:min(66vw,420px);opacity:.5;filter:drop-shadow(0 0 6px rgba(246,226,174,.32))}
+.const-a{right:1%;top:21%}
 
 /* =========================================================
-   NARRATION — no boxes. scrim + shadow, asymmetric rhythm
+   NARRATION — over the artwork itself (natural dark corners)
    ========================================================= */
 .narration{
-  position:relative;z-index:4;pointer-events:none;
-  display:flex;flex-direction:column;gap:clamp(14px,2.6vw,22px);
-  width:100%;max-width:min(94vw,56rem);margin:0 auto;
+  position:absolute;left:0;right:0;z-index:5;pointer-events:none;
+  display:flex;flex-direction:column;gap:clamp(9px,2vw,16px);
   padding:0 var(--pad);
 }
-.n-bottom{
-  position:absolute;left:0;right:0;bottom:0;
-  padding:0 var(--pad) clamp(26px,6svh,60px);
+.cut--col .narration{left:50%;right:auto;transform:translateX(-50%);width:min(94vw,44rem)}
+.narration::before{
+  content:"";position:absolute;left:-14%;right:-14%;top:-20%;bottom:-14%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 62% 60% at 50% 52%, rgba(3,4,12,.80) 0%, rgba(3,4,12,.56) 42%, rgba(3,4,12,0) 78%);
 }
-.n-bottom::before{
-  content:"";position:absolute;left:-12%;right:-12%;top:-46%;bottom:-2%;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse 74% 68% at 50% 72%, rgba(3,4,12,.88) 0%, rgba(3,4,12,.66) 42%, rgba(3,4,12,0) 78%);
-}
-.n-flow{margin-top:-12svh;padding-bottom:1svh;gap:clamp(12px,2.2vw,18px)}
-.n-flow::before{
-  content:"";position:absolute;left:-12%;right:-12%;top:-50%;bottom:-10%;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse 68% 62% at 50% 50%, rgba(3,4,12,.8) 0%, rgba(3,4,12,.55) 44%, rgba(3,4,12,0) 80%);
-}
+.n-bottom{top:var(--n-top, 58%)}
+.n-top{top:var(--n-top, 14%);bottom:auto}
+.n-ch1{--n-top:47.5%}
+.n-ch2{--n-top:63%}
+.n-ch3{--n-top:79%}
+.n-ch4{--n-top:52%}
+.n-ch5{--n-top:59%}
+.n-ch6{--n-top:73%}
+.n-ch7{--n-top:65%}
+.n-ch8a{--n-top:46%}
+.n-ch8b{--n-top:14%}
+.n-ch8b::before{background:radial-gradient(ellipse 64% 62% at 50% 50%, rgba(8,10,20,.62) 0%, rgba(8,10,20,.40) 44%, rgba(8,10,20,0) 78%)}
 
 .line{
   margin:0;
-  font-size:clamp(1.04rem,4.05vw,1.22rem);
-  line-height:1.95;letter-spacing:.02em;
+  font-size:clamp(1rem,3.9vw,1.2rem);
+  line-height:1.84;letter-spacing:.02em;
   color:#f1e8d4;text-wrap:pretty;word-break:keep-all;
-  text-shadow:0 1px 2px rgba(0,0,0,.95), 0 2px 14px rgba(0,0,0,.85), 0 0 44px rgba(0,0,0,.6);
+  text-shadow:0 1px 2px rgba(0,0,0,.95), 0 2px 14px rgba(0,0,0,.88), 0 0 44px rgba(0,0,0,.62);
 }
-.line--l{text-align:left;padding-right:14%}
-.line--r{text-align:right;padding-left:14%}
+.line--l{text-align:left;padding-right:8%}
+.line--r{text-align:right;padding-left:8%}
 .line--c{text-align:center;margin-inline:auto;max-width:30em}
 .line-em{color:#fbe6b2;font-weight:700;text-shadow:0 0 26px rgba(246,206,120,.42), 0 1px 2px rgba(0,0,0,.95), 0 2px 16px rgba(0,0,0,.85)}
-.line-whisper{font-size:.94em;letter-spacing:.1em;color:#dcd2bc;opacity:.88}
+.line-whisper{font-size:.94em;letter-spacing:.1em;color:#dcd2bc;opacity:.92}
 .line-heart{color:#ffd9c9;text-shadow:0 0 22px rgba(255,150,128,.35), 0 1px 2px rgba(0,0,0,.95), 0 2px 14px rgba(0,0,0,.85)}
+
+@media (min-width:760px){
+  .line{font-size:clamp(1.05rem,1.5vw,1.26rem);line-height:1.8}
+  .line--l{padding-right:22%}
+  .line--r{padding-left:22%}
+}
 
 /* reveal on scroll — gentle rise + de-blur */
 .js .reveal{
-  opacity:0;transform:translate3d(0,24px,0);filter:blur(9px);
+  opacity:0;transform:translate3d(0,22px,0);filter:blur(8px);
   transition:opacity 1.25s cubic-bezier(.16,.7,.2,1), transform 1.25s cubic-bezier(.16,.7,.2,1), filter 1.25s cubic-bezier(.16,.7,.2,1);
 }
 .js .reveal.in{opacity:1;transform:none;filter:blur(0)}
 
-/* minimal interaction marks — 2~4 characters, no capsule */
+/* minimal interaction marks — 2~3 characters, no capsule */
 .hint-mark{
   position:absolute;z-index:6;right:var(--pad);
   font-family:var(--display);font-size:11px;letter-spacing:.62em;padding-left:.62em;
@@ -438,8 +451,8 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 }
 .hint-mark.done{opacity:0;animation:none;transition:opacity .8s ease}
 @keyframes hintBreath{0%,100%{opacity:.5}50%{opacity:1}}
-.cut--ch2 .hint-mark{top:30%}
-.cut--ch4 .hint-mark{bottom:31%}
+.cut--ch2 .hint-mark{top:26%}
+.cut--ch4 .hint-mark{top:44%}
 
 /* flash overlay (created by JS) */
 .flashfx{position:fixed;inset:0;z-index:45;background:#ffe9b8;opacity:0;pointer-events:none}
@@ -450,22 +463,22 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
    FINALE PAUSE → SILENCE → REVEAL
    ========================================================= */
 .finale-pause{
-  position:relative;z-index:3;
-  min-height:66svh;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;pointer-events:none;
+  min-height:46svh;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
   text-align:center;gap:14px;
-  padding:10svh 22px 6svh;
+  padding:3svh 22px 14svh;
 }
 .finale-line{
   margin:0;max-width:30em;text-align:center;
-  font-size:clamp(1.04rem,4vw,1.34rem);
+  font-size:clamp(1.02rem,3.9vw,1.3rem);
   color:#f1e7d2;
   text-shadow:0 1px 2px rgba(0,0,0,.95), 0 2px 16px rgba(0,0,0,.9), 0 0 44px rgba(0,0,0,.65);
 }
 
 .silence{
-  position:relative;z-index:3;
-  min-height:86svh;
+  position:relative;z-index:15;pointer-events:none;
+  min-height:82svh;
   display:grid;place-items:center;text-align:center;
   padding:0 22px;
 }
@@ -482,14 +495,14 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 
 /* ---------- REVEAL STAGE ---------- */
 .reveal-stage{
-  position:relative;z-index:3;overflow:hidden;
+  position:relative;z-index:14;overflow:visible;
   min-height:100svh;
   display:flex;flex-direction:column;align-items:center;
   padding:0 0 3svh;
 }
 .reveal-moon{
-  position:absolute;left:50%;top:6svh;
-  width:min(110vw,650px);aspect-ratio:1;
+  position:absolute;left:50%;top:10svh;
+  width:min(104vw,620px);aspect-ratio:1;
   transform:translateX(-50%);
   z-index:1;opacity:0;pointer-events:none;
   transition:opacity 1.4s ease;
@@ -499,7 +512,7 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 
 .moon-aura{
   position:absolute;inset:-30%;border-radius:50%;
-  background:radial-gradient(circle, rgba(206,222,255,.5) 0%, rgba(150,176,255,.16) 40%, transparent 68%);
+  background:radial-gradient(circle, rgba(206,222,255,.45) 0%, rgba(150,176,255,.14) 40%, transparent 68%);
   filter:blur(10px);
   animation:auraPulseCenter 7s ease-in-out infinite alternate;
   pointer-events:none;
@@ -522,50 +535,36 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 }
 .moon-halo-rays{
   position:absolute;inset:-32%;border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg, rgba(255,224,155,.18) 0deg 2deg, transparent 2deg 9deg);
-  -webkit-mask-image:radial-gradient(circle, transparent 43%, #000 46%, transparent 70%);
-  mask-image:radial-gradient(circle, transparent 43%, #000 46%, transparent 70%);
+  background:url("../assets/v4/rays.webp") center/100% 100% no-repeat;
   animation:spin 95s linear infinite;
 }
 .moon-disc{
   position:relative;width:100%;height:100%;
-  display:grid;place-items:center;overflow:hidden;border-radius:50%;
+  display:grid;place-items:center;
   animation:moonBreath 8.5s ease-in-out infinite alternate;
-  transform:translateZ(0);
-}
-.moon-disc::after{
-  content:"";position:absolute;inset:0;pointer-events:none;border-radius:50%;
-  background:radial-gradient(circle at 50% 49%, rgba(5,8,17,0) 52%, rgba(5,8,17,.4) 70%, #050811 97%);
-  -webkit-mask-image:radial-gradient(circle at 50% 49%, #000 48%, rgba(0,0,0,.9) 56%, transparent 72%);
-  mask-image:radial-gradient(circle at 50% 49%, #000 48%, rgba(0,0,0,.9) 56%, transparent 72%);
 }
 .moon-disc img{
   width:100%;height:100%;object-fit:contain;display:block;
-  -webkit-mask-image:radial-gradient(circle at 50% 49%, #000 48%, rgba(0,0,0,.9) 56%, transparent 72%);
-  mask-image:radial-gradient(circle at 50% 49%, #000 48%, rgba(0,0,0,.9) 56%, transparent 72%);
-  filter:drop-shadow(0 0 46px rgba(196,216,255,.55)) saturate(.96) contrast(1.04);
+  filter:drop-shadow(0 0 44px rgba(196,216,255,.5)) saturate(.96) contrast(1.04);
   animation:moonDrift 28s ease-in-out infinite alternate;
 }
 .moon-corona{
   position:absolute;inset:-2%;border-radius:50%;pointer-events:none;
-  box-shadow:0 0 70px 22px rgba(222,234,255,.36);
+  box-shadow:0 0 70px 22px rgba(222,234,255,.32);
   animation:corona 6s ease-in-out infinite alternate;
 }
 @keyframes moonBreath{from{transform:scale(1)}to{transform:scale(1.016)}}
 @keyframes moonDrift{from{transform:scale(1) translate3d(-.5%,.3%,0)}to{transform:scale(1.03) translate3d(.5%,-.4%,0)}}
-@keyframes corona{from{opacity:.55;box-shadow:0 0 54px 16px rgba(222,234,255,.28)}to{opacity:1;box-shadow:0 0 90px 30px rgba(222,234,255,.5)}}
+@keyframes corona{from{opacity:.55;box-shadow:0 0 54px 16px rgba(222,234,255,.24)}to{opacity:1;box-shadow:0 0 90px 30px rgba(222,234,255,.44)}}
 @keyframes auraPulseCenter{from{opacity:.7;transform:scale(.97)}to{opacity:1;transform:scale(1.05)}}
 @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 @keyframes spinRev{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
 
 .reveal-figure{
   position:relative;z-index:2;
-  width:min(100vw,640px);margin-top:15svh;
-  opacity:0;transform:scale(1.18);filter:blur(7px) brightness(1.4);
+  width:min(100vw,640px);margin-top:17svh;
+  opacity:0;transform:scale(1.16);filter:blur(7px) brightness(1.35);
   will-change:transform,opacity,filter;
-  /* top edge fade (applies to portrait + fallback overlay together) */
-  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
-  mask-image:linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
 }
 .reveal-stage.is-live .reveal-figure{
   opacity:1;transform:scale(1);filter:none;
@@ -573,21 +572,11 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 }
 .reveal-figure img{
   display:block;width:100%;height:auto;
-  -webkit-mask-image:radial-gradient(ellipse 88% 70% at 50% 46%, #000 52%, rgba(0,0,0,.72) 76%, transparent 100%);
-  mask-image:radial-gradient(ellipse 88% 70% at 50% 46%, #000 52%, rgba(0,0,0,.72) 76%, transparent 100%);
   filter:saturate(1.04) contrast(1.03);
-}
-.reveal-figure::before{
-  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:linear-gradient(to bottom, var(--fade) 0%, rgba(5,8,17,.6) 4%, rgba(5,8,17,0) 11%);
-  /* same side-mask as the portrait: where masks work this overlay is a no-op; where
-     they do not (some WebKit builds) the overlay itself is the visible edge fade */
-  -webkit-mask-image:radial-gradient(ellipse 88% 70% at 50% 46%, #000 52%, rgba(0,0,0,.72) 76%, transparent 100%);
-  mask-image:radial-gradient(ellipse 88% 70% at 50% 46%, #000 52%, rgba(0,0,0,.72) 76%, transparent 100%);
 }
 .reveal-scrim{
   position:absolute;left:0;right:0;bottom:0;height:64%;z-index:3;pointer-events:none;
-  background:linear-gradient(to bottom, rgba(4,5,13,0) 0%, rgba(4,5,13,.22) 26%, rgba(4,5,13,.7) 52%, rgba(4,5,13,.95) 74%, #04050d 100%);
+  background:linear-gradient(to bottom, rgba(4,5,13,0) 0%, rgba(4,5,13,.20) 26%, rgba(4,5,13,.68) 52%, rgba(4,5,13,.95) 74%, #04050d 100%);
   opacity:0;transition:opacity 1s ease .2s;
 }
 .reveal-stage.is-live .reveal-scrim{opacity:1}
@@ -636,34 +625,60 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   text-shadow:0 0 34px rgba(255,205,110,.5), 0 2px 16px rgba(0,0,0,.8);
 }
 
-/* the single golden typographic link — a Renaissance seal, not a button */
 .gold-link{
-  position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:2px;
-  margin-top:2.2svh;padding:10px 22px 12px;
-  text-decoration:none;color:#ffe9b8;cursor:pointer;
+  position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:3px;
+  margin-top:2.6svh;padding:15px 30px 14px;min-width:min(80vw,330px);
+  border-radius:14px;text-decoration:none;cursor:pointer;
+  color:#221506;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,#fff1bd 0%,#f6d27c 16%,#d9a544 44%,#a87725 72%,#7a5318 100%);
+  border:2px solid #ffe7ae;
+  box-shadow:
+    inset 0 2px 0 rgba(255,250,222,.9),
+    inset 0 -4px 8px rgba(56,32,4,.55),
+    inset 0 0 0 1px rgba(92,58,12,.45),
+    0 12px 28px -10px rgba(0,0,0,.9),
+    0 0 30px -4px rgba(255,196,96,.5),
+    0 0 0 4px rgba(110,74,22,.30);
+  animation:ctaPulse 2.9s ease-in-out infinite;
+  transition:transform .14s ease, filter .3s ease;
   -webkit-tap-highlight-color:transparent;
-  transition:filter .4s, transform .4s;
 }
-.gold-link::before,.gold-link::after{
-  content:"";width:min(72vw,330px);height:1px;flex:none;
-  background:linear-gradient(90deg, transparent, rgba(246,214,150,.28) 18%, rgba(255,236,190,.92) 50%, rgba(246,214,150,.28) 82%, transparent);
-  transition:box-shadow .4s, opacity .4s;opacity:.92;
+.gold-link::before{
+  content:"";position:absolute;left:6%;right:6%;top:3px;height:36%;border-radius:10px 10px 50% 50%/10px 10px 100% 100%;
+  background:linear-gradient(180deg, rgba(255,255,240,.65), rgba(255,255,240,0));
+  pointer-events:none;
 }
-.gold-link::before{margin-bottom:6px}
-.gold-link::after{margin-top:6px}
+.gold-link::after{
+  content:"";position:absolute;top:-70%;left:-80%;width:42%;height:240%;
+  background:linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,253,238,.62) 46%, rgba(255,255,255,0) 100%);
+  transform:rotate(18deg);animation:ctaSheen 3.8s ease-in-out infinite;pointer-events:none;
+}
+@keyframes ctaSheen{0%{left:-80%}36%,100%{left:135%}}
+@keyframes ctaPulse{
+  0%,100%{box-shadow:inset 0 2px 0 rgba(255,250,222,.9), inset 0 -4px 8px rgba(56,32,4,.55), inset 0 0 0 1px rgba(92,58,12,.45), 0 12px 28px -10px rgba(0,0,0,.9), 0 0 24px -6px rgba(255,196,96,.42), 0 0 0 4px rgba(110,74,22,.28)}
+  50%{box-shadow:inset 0 2px 0 rgba(255,250,222,.95), inset 0 -4px 8px rgba(56,32,4,.55), inset 0 0 0 1px rgba(92,58,12,.45), 0 12px 28px -10px rgba(0,0,0,.9), 0 0 48px 2px rgba(255,206,110,.72), 0 0 0 5px rgba(150,100,36,.42)}
+}
+.gold-link:hover{filter:brightness(1.07)}
+.gold-link:focus-visible{outline:2px solid #fff0c2;outline-offset:3px}
+.gold-link:active{transform:scale(.965) translateY(2px);filter:brightness(.92)}
 .gold-link-name{
+  position:relative;z-index:1;
   font-family:var(--serif);font-weight:700;
-  font-size:clamp(1.55rem,6.6vw,2.35rem);letter-spacing:.17em;padding-left:.17em;
-  color:#fff0c8;
-  text-shadow:0 0 34px rgba(255,210,120,.65), 0 2px 14px rgba(0,0,0,.8);
+  font-size:clamp(1.42rem,5.6vw,2.05rem);letter-spacing:.15em;padding-left:.15em;
+  color:#201406;
+  text-shadow:0 1px 0 rgba(255,244,206,.7), 0 -1px 0 rgba(84,52,10,.35);
 }
-.gold-link-price{
-  font-family:var(--display);
-  font-size:clamp(.92rem,3.5vw,1.15rem);letter-spacing:.26em;padding-left:.26em;
-  color:#e6c17c;
+.gold-link-cta{
+  position:relative;z-index:1;display:inline-flex;align-items:center;gap:.4em;
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(.95rem,3.6vw,1.1rem);letter-spacing:.08em;
+  color:#33210a;
 }
-.gold-link:hover,.gold-link:focus-visible{filter:brightness(1.14);transform:translateY(-2px);outline:none}
-.gold-link:hover::before,.gold-link:hover::after,.gold-link:focus-visible::before,.gold-link:focus-visible::after{box-shadow:0 0 18px rgba(255,220,150,.65)}
+.gold-link-cta .arrow{
+  display:inline-block;font-weight:700;font-size:1.08em;line-height:1;
+  animation:arrowNudge 1.5s ease-in-out infinite;
+}
+@keyframes arrowNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
 
 .share-link{
   margin-top:2px;padding:8px 12px 6px;
@@ -690,7 +705,7 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 
 /* ---------- footer — tiny, no border ---------- */
 .site-footer{
-  position:relative;z-index:3;text-align:center;
+  position:relative;z-index:13;text-align:center;
   padding:6px 0 calc(10px + env(safe-area-inset-bottom));
 }
 .footer-meta{margin:0 0 5px;font-family:var(--display);font-size:10px;letter-spacing:.36em;color:#8e8370}
@@ -732,62 +747,19 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
 .gold-btn:hover{background:rgba(216,179,108,.32);box-shadow:0 0 26px -4px rgba(246,206,120,.6);transform:translateY(-1px)}
 .modal-close{min-width:140px}
 
-/* =========================================================
-   RESPONSIVE — desktop cinematic columns & larger type
-   ========================================================= */
+/* ---------- RESPONSIVE ---------- */
 @media (max-width:400px){
   .hero-title{font-size:clamp(25px,7.6vw,40px)}
 }
+@media (max-width:768px){
+  #ch1{margin-top:-13svh}
+}
 @media (min-width:760px){
-  .line{font-size:clamp(1.06rem,1.5vw,1.3rem)}
-  .reveal-figure::before{
-    background:
-      linear-gradient(to bottom, var(--fade) 0%, rgba(5,8,17,.6) 4%, rgba(5,8,17,0) 11%),
-      linear-gradient(to right, var(--fade) 0%, rgba(5,8,17,.6) 3%, rgba(5,8,17,0) 10%, rgba(5,8,17,0) 90%, rgba(5,8,17,.6) 97%, var(--fade) 100%);
-  }
-  .cut--ch1a{height:68vh}
-  .cut--ch1a .art{--ox:50%;--oy:44%}
-  .cut--ch1b{height:88vh}
-  .cut--ch1b .art{--ox:26%;--oy:62%}
-  .cut--ch2{height:84vh}
-  .cut--ch3{width:min(38vw,430px)}
-  .cut--ch4{height:92vh}
-  .cut--ch5{height:96vh}
-  .cut--ch5 .art{--ox:50%;--oy:56%}
-  .cut--ch6{width:min(58vw,640px);height:auto;aspect-ratio:756/1344;margin:0 auto}
-  .cut--ch7{width:min(36vw,420px)}
-  .cut--ch8a{height:60vh}
-  .cut--ch8b{width:min(54vw,580px);height:auto;aspect-ratio:756/1344;margin:0 auto}
-  .cut--ch6 > .art-hold,
-  .cut--ch8b > .art-hold{
-    -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, rgba(0,0,0,.55) 92%, transparent 100%);
-    mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, rgba(0,0,0,.55) 92%, transparent 100%);
-  }
-  .cut--ch6 > .art-hold::after,
-  .cut--ch8b > .art-hold::after{
-    content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
-    background:linear-gradient(to right, var(--fade) 0%, rgba(5,8,17,.72) 4%, rgba(5,8,17,0) 13%, rgba(5,8,17,0) 87%, rgba(5,8,17,.72) 96%, var(--fade) 100%);
-  }
-  .cut--ch9{height:92vh}
   .reveal-line{font-size:clamp(2rem,4.3vw,3.5rem)}
   .reveal-figure{width:min(100vw,600px)}
   .reveal-copy{margin-top:-16vh}
-  .constellation{width:min(40vw,460px)}
-}
-
-/* ---------- mobile (<=768px): original aspect ratio, never cropped ----------
-   width:100% height:auto — riders, horses and people keep their full frame;
-   only the top/bottom overlay fades melt them into the night sky. */
-@media (max-width:768px){
-  .cut{height:auto !important;min-height:0 !important;aspect-ratio:auto !important;--ft:13%;--fb:15%}
-  .cut > .art-hold{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:var(--ar)}
-  .cut .art{height:100%}
-  .narration.n-bottom{position:relative;left:auto;right:auto;bottom:auto;margin-top:-10svh;padding-bottom:clamp(14px,3svh,28px)}
-  .cut--ch1a .narration.n-bottom{margin-top:-3svh}
-  .cut--ch1a{--ft:34%;--fb:30%}
-  .cut--ch3, .cut--ch7{width:min(84vw,440px)}
-  .cut--ch7 > .art-hold::after{z-index:6}
-  .hint-mark{font-size:10px}
+  .constellation{width:min(38vw,440px)}
+  .n-ch3{--n-top:80%}
 }
 
 /* ---------- reduced motion ---------- */
@@ -799,5 +771,5 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   .hero-title span,.reveal-moon,.reveal-figure,.reveal-line,.reveal-scrim{opacity:1 !important;transform:none !important;filter:none !important}
   .hero-art{animation:none;transform:scale(1.02)}
   #cosmos{display:none}
-  body{background:radial-gradient(ellipse at 50% 20%, #101844 0%, #04050d 70%) no-repeat fixed}
+  body{background:radial-gradient(ellipse at 50% 20%, #0b1030 0%, #04050d 70%) no-repeat fixed}
 }

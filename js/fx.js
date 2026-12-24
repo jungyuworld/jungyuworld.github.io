@@ -102,6 +102,18 @@
     var ang = rand(-0.6, 0.6);
     add({ k: 'shoot', x: x, y: y, vx: Math.cos(ang) * 900, vy: Math.sin(ang) * 900 + 120, life: 0.45, len: 140, a: 0.95 });
   }
+  function spawnWindLine() {
+    add({ k: 'wind', x: rand(-140, W * 0.55), y: rand(H * 0.10, H * 0.92), vx: rand(230, 430), vy: rand(-16, 20),
+      life: rand(1.7, 3.4), len: rand(150, 340), a: rand(0.06, 0.16), curve: rand(-22, 22) });
+  }
+  function spawnSnowStreak() {
+    add({ k: 'snow', x: rand(-120, W * 0.85), y: rand(-60, H), vx: rand(170, 360), vy: rand(90, 230),
+      life: rand(0.9, 1.8), len: rand(36, 120), a: rand(0.22, 0.55) });
+  }
+  function spawnDebris() {
+    add({ k: 'debris', x: rand(0, W), y: rand(H * 0.1, H * 0.5), vx: rand(-30, 40), vy: rand(20, 70),
+      r: rand(1.2, 3.2), life: rand(2.4, 4.4), rot: rand(0, 6.28), vr: rand(-3, 3), a: rand(0.35, 0.7) });
+  }
   function spawnCrow() {
     var dir = Math.random() < 0.5 ? 1 : -1;
     add({ k: 'crow', x: dir > 0 ? -30 : W + 30, y: rand(H * 0.12, H * 0.5), vx: dir * rand(70, 130), vy: rand(-12, 10),
@@ -110,15 +122,15 @@
 
   /* ---------- update & draw ---------- */
   var ZONE_TABLE = {
-    opening:   { rate: isMobile ? 6 : 10, spawn: function () { Math.random() < 0.7 ? spawnDust() : spawnDust(); }, shoot: true },
-    riders:    { rate: 8, spawn: function () { Math.random() < 0.5 ? spawnEmber() : spawnDust(); }, shoot: true },
+    opening:   { rate: isMobile ? 7 : 11, spawn: function () { Math.random() < 0.72 ? spawnDust() : spawnDust(); }, shoot: true },
+    riders:    { rate: isMobile ? 9 : 13, spawn: function () { var r = Math.random(); if (r < 0.18) spawnWindLine(); else if (r < 0.58) spawnEmber(); else spawnDust(); }, shoot: true },
     parchment: { rate: 4, spawn: spawnMote },
     sleep:     { rate: 4, spawn: spawnMote },
-    gallop:    { rate: 3, spawn: function () { spawnPuff(rand(W * 0.1, W * 0.9), H * rand(0.72, 0.95), 1); } },
-    freedom:   { rate: isMobile ? 7 : 11, spawn: spawnPollen },
-    ruins:     { rate: 7, spawn: function () { spawnAsh(); }, crow: true },
+    gallop:    { rate: 4, spawn: function () { spawnPuff(rand(W * 0.1, W * 0.9), H * rand(0.72, 0.95), 1); } },
+    freedom:   { rate: isMobile ? 9 : 13, spawn: function () { var r = Math.random(); if (r < 0.14) spawnWindLine(); else spawnPollen(); }, shoot: true },
+    ruins:     { rate: isMobile ? 10 : 15, spawn: function () { var r = Math.random(); if (r < 0.14) spawnWindLine(); else if (r < 0.34) spawnDebris(); else spawnAsh(); }, crow: true },
     wake:      { rate: 5, spawn: spawnMote },
-    weathered: { rate: isMobile ? 9 : 14, spawn: spawnAsh },
+    weathered: { rate: isMobile ? 22 : 32, spawn: function () { var r = Math.random(); if (r < 0.5) spawnSnowStreak(); else spawnAsh(); } },
     set:       { rate: 9, spawn: function () { spawnOrbitGold(); } },
     finale:    { rate: isMobile ? 7 : 11, spawn: function () { Math.random() < 0.6 ? spawnPollen() : spawnGoldDust(); }, shoot: true },
     silence:   { rate: isMobile ? 2 : 3, spawn: spawnDust, shoot: true },
@@ -174,6 +186,12 @@
         p.rot += p.vr * dt;
       } else if (p.k === 'streak' || p.k === 'shoot') {
         p.x += p.vx * dt; p.y += p.vy * dt;
+      } else if (p.k === 'wind') {
+        p.x += p.vx * dt; p.y += (p.vy + Math.sin(p.age * 2.2) * 14) * dt;
+      } else if (p.k === 'snow') {
+        p.x += p.vx * dt; p.y += p.vy * dt;
+      } else if (p.k === 'debris') {
+        p.x += (p.vx + Math.sin(p.age * 3) * 18) * dt; p.y += (p.vy + p.age * 26) * dt; p.rot += p.vr * dt;
       } else if (p.k === 'burst' || p.k === 'gold') {
         p.x += p.vx * dt; p.y += p.vy * dt;
         p.vx *= Math.pow(p.drag || 0.94, dt * 60);
@@ -238,6 +256,31 @@
         ctx.translate(p.x, p.y); ctx.rotate(p.rot);
         ctx.fillStyle = 'rgba(200,206,222,' + (p.a * fade) + ')';
         ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.6, p.r * 0.7, 0, 0, 6.283); ctx.fill();
+        ctx.restore();
+      } else if (p.k === 'wind') {
+        ctx.globalCompositeOperation = 'lighter';
+        var gw = ctx.createLinearGradient(p.x, p.y, p.x - p.len, p.y - p.curve);
+        gw.addColorStop(0, 'rgba(214,226,255,0)');
+        gw.addColorStop(0.55, 'rgba(214,226,255,' + (p.a * fade) + ')');
+        gw.addColorStop(1, 'rgba(214,226,255,0)');
+        ctx.strokeStyle = gw; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        ctx.quadraticCurveTo(p.x - p.len * 0.5, p.y - p.curve * 0.3 + Math.sin(p.age * 3) * 6, p.x - p.len, p.y - p.curve);
+        ctx.stroke();
+      } else if (p.k === 'snow') {
+        ctx.globalCompositeOperation = 'lighter';
+        var spd = Math.max(1, Math.hypot(p.vx, p.vy));
+        var sx2 = p.x - p.vx / spd * p.len, sy2 = p.y - p.vy / spd * p.len;
+        var gsn = ctx.createLinearGradient(p.x, p.y, sx2, sy2);
+        gsn.addColorStop(0, 'rgba(240,246,255,' + (p.a * fade) + ')');
+        gsn.addColorStop(1, 'rgba(225,235,255,0)');
+        ctx.strokeStyle = gsn; ctx.lineWidth = 1.7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(sx2, sy2); ctx.stroke();
+      } else if (p.k === 'debris') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = 'rgba(74,66,58,' + (p.a * fade) + ')';
+        ctx.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2);
         ctx.restore();
       } else if (p.k === 'streak') {
         ctx.globalCompositeOperation = 'lighter';

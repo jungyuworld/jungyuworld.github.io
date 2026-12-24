@@ -49,30 +49,30 @@
     'void main(){',
     '  vec2 uv = (gl_FragCoord.xy - 0.5*u_res) / u_res.y;',
     '  float t = u_t;',
-    '  vec3 col = mix(vec3(0.012, 0.020, 0.072), vec3(0.028, 0.050, 0.150), smoothstep(-1.0, 1.0, uv.y));',
+    '  vec3 col = mix(vec3(0.006, 0.010, 0.030), vec3(0.012, 0.020, 0.052), smoothstep(-1.0, 1.0, uv.y));',
     '  float ang = -0.52;',
     '  vec2 p = vec2(uv.x*cos(ang) - uv.y*sin(ang), uv.x*sin(ang) + uv.y*cos(ang));',
     '  p += u_ptr * 0.02;',
     '  float warp = fbm(p*2.2 + vec2(t*0.012, t*0.008));',
     '  float band = exp(-pow((p.y + (warp-0.5)*0.45) * 3.2, 2.0));',
     '  float cloud = fbm(p*4.0 + vec2(-t*0.020, t*0.010) + warp*1.8);',
-    '  vec3 neb = mix(vec3(0.10, 0.13, 0.42), vec3(0.42, 0.34, 0.62), cloud);',
-    '  neb += vec3(0.90, 0.62, 0.36) * pow(cloud, 3.0) * 0.9;',
-    '  neb *= smoothstep(0.26, 0.85, cloud) * 1.25;',
-    '  col += neb * band * (0.50 + 0.50*cloud);',
-    '  col += vec3(0.50, 0.18, 0.40) * band * pow(fbm(p*1.7 + vec2(t*0.006, 0.0)), 2.0) * 0.35;',
+    '  vec3 neb = mix(vec3(0.04, 0.055, 0.16), vec3(0.14, 0.12, 0.24), cloud);',
+    '  neb += vec3(0.20, 0.15, 0.10) * pow(cloud, 3.0) * 0.30;',
+    '  neb *= smoothstep(0.30, 0.88, cloud) * 0.42;',
+    '  col += neb * band * (0.35 + 0.35*cloud);',
+    '  col += vec3(0.10, 0.05, 0.10) * band * pow(fbm(p*1.7 + vec2(t*0.006, 0.0)), 2.0) * 0.08;',
     '  float n2 = fbm(uv*1.6 + vec2(t*0.008, -t*0.005) + 13.0);',
-    '  col += vec3(0.10, 0.13, 0.40) * smoothstep(0.45, 0.85, n2) * 0.45;',
-    '  col += vec3(0.35, 0.16, 0.32) * smoothstep(0.55, 0.90, fbm(uv*2.1 + vec2(7.0) + vec2(-t*0.010, t*0.006))) * 0.35;',
-    '  float s = stars(uv + u_ptr*0.006, 90.0, 0.910, t) * 0.9',
-    '          + stars(uv + u_ptr*0.012, 150.0, 0.930, t*1.4) * 0.55',
-    '          + stars(uv + u_ptr*0.020, 230.0, 0.950, t*0.8) * 0.35;',
-    '  col += vec3(0.85, 0.90, 1.0) * s;',
-    '  col += vec3(0.06, 0.08, 0.20) * smoothstep(0.2, -0.8, uv.y) * 0.35;',
+    '  col += vec3(0.035, 0.045, 0.11) * smoothstep(0.50, 0.88, n2) * 0.10;',
+    '  col += vec3(0.05, 0.025, 0.06) * smoothstep(0.58, 0.90, fbm(uv*2.1 + vec2(7.0) + vec2(-t*0.010, t*0.006))) * 0.06;',
+    '  float s = stars(uv + u_ptr*0.006, 90.0, 0.905, t) * 0.75',
+    '          + stars(uv + u_ptr*0.012, 150.0, 0.925, t*1.4) * 0.45',
+    '          + stars(uv + u_ptr*0.020, 230.0, 0.950, t*0.8) * 0.28;',
+    '  col += vec3(0.78, 0.84, 1.0) * s;',
+    '  col += vec3(0.03, 0.04, 0.10) * smoothstep(0.2, -0.8, uv.y) * 0.25;',
     '  float v = 1.0 - 0.55*dot(uv*vec2(0.75, 0.9), uv*vec2(0.75, 0.9));',
-    '  col *= clamp(v, 0.25, 1.0);',
-    '  col *= 1.0 - u_scroll*0.22;',
-    '  col *= mix(vec3(1.0), u_tint, 0.55);',
+    '  col *= clamp(v, 0.30, 1.0);',
+    '  col *= 1.0 - u_scroll*0.18;',
+    '  col *= mix(vec3(1.0), u_tint, 0.45);',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
   ].join('\n');
@@ -169,10 +169,10 @@
     function draw(now) {
       var t = now / 1000;
       var g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#060a22'); g.addColorStop(.55, '#0a1136'); g.addColorStop(1, '#04050f');
+      g.addColorStop(0, '#04050f'); g.addColorStop(.55, '#070b20'); g.addColorStop(1, '#04050d');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       var mg = ctx.createLinearGradient(0, 0, W, H * .7);
-      mg.addColorStop(0, 'rgba(70,90,190,0)'); mg.addColorStop(.5, 'rgba(120,130,220,.16)'); mg.addColorStop(1, 'rgba(70,90,190,0)');
+      mg.addColorStop(0, 'rgba(70,90,190,0)'); mg.addColorStop(.5, 'rgba(120,130,220,.05)'); mg.addColorStop(1, 'rgba(70,90,190,0)');
       ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H);
       for (var i = 0; i < stars.length; i++) {
         var st = stars[i];

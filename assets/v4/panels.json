@@ -1,0 +1,90 @@
+{
+ "c01_riders": {
+  "size": [
+   1344,
+   1480
+  ],
+  "line_top": 423,
+  "Hc": 1480
+ },
+ "c02_parchment": {
+  "size": [
+   1344,
+   1180
+  ],
+  "line_top": 748,
+  "Hc": 1180
+ },
+ "c03_dream": {
+  "size": [
+   756,
+   1344
+  ],
+  "line_top": null,
+  "Hc": 1344
+ },
+ "c04_gallop": {
+  "size": [
+   1344,
+   1460
+  ],
+  "line_top": 430,
+  "Hc": 1460
+ },
+ "c05_steppe": {
+  "size": [
+   1344,
+   1200
+  ],
+  "line_top": 514,
+  "Hc": 1200
+ },
+ "c06_king": {
+  "size": [
+   756,
+   1540
+  ],
+  "line_top": 1290,
+  "Hc": 1540
+ },
+ "c07_wake": {
+  "size": [
+   756,
+   1344
+  ],
+  "line_top": null,
+  "Hc": 1344
+ },
+ "c08a_ashes": {
+  "size": [
+   1344,
+   1320
+  ],
+  "line_top": 423,
+  "Hc": 1320
+ },
+ "c08b_tears": {
+  "size": [
+   756,
+   1344
+  ],
+  "line_top": 1156,
+  "Hc": 1344
+ },
+ "c09_altar": {
+  "size": [
+   1344,
+   1400
+  ],
+  "line_top": 544,
+  "Hc": 1400
+ },
+ "p01_hero": {
+  "size": [
+   1344,
+   756
+  ],
+  "line_top": null,
+  "Hc": 756
+ }
+}
