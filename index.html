@@ -78,10 +78,11 @@
   <div class="hero-content">
     <h1 class="hero-title" id="mainTitle"><span>내 영혼에는 초원의 별이 흐릅니다.</span></h1>
   </div>
-  <div class="scroll-arrow" id="scrollArrow" aria-hidden="true">
-    <svg viewBox="0 0 24 44"><path d="M12 2v36m0 0l-7.5-7.5M12 38l7.5-7.5"/></svg>
-  </div>
 </section>
+<!-- v4.5: 스크롤 화살표는 opening 스태킹 컨텍스트 밖(#story 직속·fixed z27)에 둬서 ch1(z25) 위에 뜨게 한다 -->
+<div class="scroll-arrow" id="scrollArrow" aria-hidden="true">
+  <svg viewBox="0 0 24 44"><path d="M12 2v36m0 0l-7.5-7.5M12 38l7.5-7.5"/></svg>
+</div>
 
 <!-- ===================== CH I — 기병 (사선 + 아치 돌출) ===================== -->
 <section class="chapter" id="ch1" data-zone="riders">

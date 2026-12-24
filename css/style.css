@@ -158,7 +158,9 @@ main,footer{display:block}
    OPENING — 100svh, title only, iris-of-starlight reveal
    ========================================================= */
 .opening{
-  position:relative;z-index:26;
+  /* v4.5: z-index 26→17 — ch1(25) 위로 기마병 컷이 지나가고, 절벽 기병(hero)이 아래로 길게 옅어지며 기마병 뒤(아래)로 사라진다.
+     hero-stage 하단의 불투명 페이드 끝은 항상 기마병 불투명 영역 뒤에 깔려 경계선이 화면에 드러날 수 없다. */
+  position:relative;z-index:17;
   height:100svh;min-height:560px;
   display:flex;align-items:flex-start;justify-content:center;
   text-align:center;overflow:visible;
@@ -236,9 +238,28 @@ html.ready .hero-star{animation:starFlash 3.6s cubic-bezier(.2,.6,.2,1) both}
 @keyframes mistA{from{transform:translate3d(-5%,0,0)}to{transform:translate3d(6%,-2%,0)}}
 @keyframes mistB{from{transform:translate3d(5%,1%,0)}to{transform:translate3d(-6%,-1%,0)}}
 .hero-veil{
-  position:absolute;inset:0 0 -6% 0;pointer-events:none;
+  /* v4.5: 절벽 기병 하단을 '아래로 갈수록 옅어지게' — 14스톱 멀티스톱 그라데이션.
+     <video>/<canvas> 컴포지팅 레이어 위에 실제 DOM 그라데이션으로 얹어 iOS WebKit에서도 100% 보장.
+     높이 124%(inset bottom -24%): 마지막 스톱(#04050d, 100%)과 hero-art-wrap 하단 경계는
+     모두 기마병(c01) 상단 알파 페더가 완전 불투명해진 뒤에만 있어 화면에 경계선이 드러나지 않는다. */
+  position:absolute;inset:0 0 -24% 0;pointer-events:none;
   background:
-    linear-gradient(180deg, rgba(4,5,13,.46) 0%, rgba(4,5,13,.08) 18%, rgba(4,5,13,0) 40%, rgba(4,5,13,.05) 58%, rgba(4,5,13,.30) 76%, rgba(4,5,13,.72) 90%, rgba(4,5,13,.94) 97%, #04050d 100%),
+    linear-gradient(180deg,
+      rgba(4,5,13,.46) 0%,
+      rgba(4,5,13,.10) 13.6%,
+      rgba(4,5,13,0) 31%,
+      rgba(4,5,13,0) 43%,
+      rgba(4,5,13,.04) 47.8%,
+      rgba(4,5,13,.10) 52.5%,
+      rgba(4,5,13,.18) 57.3%,
+      rgba(4,5,13,.29) 62.1%,
+      rgba(4,5,13,.42) 66.9%,
+      rgba(4,5,13,.57) 71.7%,
+      rgba(4,5,13,.72) 76.4%,
+      rgba(4,5,13,.86) 80.3%,
+      rgba(4,5,13,.95) 84.1%,
+      rgba(4,5,13,.98) 87%,
+      #04050d 100%),
     radial-gradient(ellipse at 50% 44%, transparent 46%, rgba(3,4,11,.38) 100%);
 }
 .hero-content{
@@ -267,7 +288,8 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
   100%{opacity:1;filter:blur(0);transform:none;letter-spacing:.05em}
 }
 .scroll-arrow{
-  position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;
+  /* v4.5: opening(z17) 밖 #story 직속으로 옮겨 고정 — ch1(z25) 기마병 컷 위에 표시 */
+  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:27;
   width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;
   opacity:.62;transition:opacity .55s ease, transform .55s ease;
   animation:arrowBob 2.6s ease-in-out infinite;
@@ -282,7 +304,7 @@ html.ready .hero-title span{animation:titleRise 2.6s .95s cubic-bezier(.16,.7,.2
    CHAPTERS & CUTS — alpha-baked panels, overlapped into one long scroll
    ========================================================= */
 .chapter{position:relative;pointer-events:none}
-#ch1{z-index:25;margin-top:-8svh}
+#ch1{z-index:25;margin-top:-4svh}
 #ch2{z-index:24;margin-top:calc(var(--h-ch1) * -0.13)}
 #ch3{z-index:23;margin-top:calc(var(--h-ch2) * -0.12)}
 #ch4{z-index:22;margin-top:calc(var(--h-ch3) * -0.04)}
@@ -886,7 +908,7 @@ a.share-link{text-decoration:none;display:inline-block;line-height:1.5}
   .hero-title{font-size:clamp(25px,7.6vw,40px)}
 }
 @media (max-width:768px){
-  #ch1{margin-top:-13svh}
+  #ch1{margin-top:-4svh}
 }
 @media (min-width:760px){
   .reveal-line{font-size:clamp(2rem,4.3vw,3.5rem)}
